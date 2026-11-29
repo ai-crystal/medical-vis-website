@@ -2,6 +2,7 @@ import { defineClientConfig } from 'vuepress/client'
 import Swiper from 'vuepress-theme-plume/features/Swiper.vue'
 import HandbookLanguage from './theme/components/HandbookLanguage.vue'
 import CrystalHome from './theme/components/CrystalHome.vue'
+import InsectAmberGallery from './theme/components/InsectAmberGallery.vue'
 import CrystalAbout from './theme/components/CrystalAbout.vue'
 import CrystalTeam from './theme/components/CrystalTeam.vue'
 import DatasetCatalog from './theme/components/DatasetCatalog.vue'
@@ -15,6 +16,7 @@ export default defineClientConfig({
     app.component('Swiper', Swiper)
     app.component('HandbookLanguage', HandbookLanguage)
     app.component('CrystalHome', CrystalHome)
+    app.component('InsectAmberGallery', InsectAmberGallery)
     app.component('CrystalAbout', CrystalAbout)
     app.component('CrystalTeam', CrystalTeam)
     app.component('DatasetCatalog', DatasetCatalog)

@@ -2,7 +2,7 @@
 import { reactive } from 'vue'
 import { withBase } from 'vuepress/client'
 import { pages } from '../data/navigation'
-import { insectAmber } from '../data/insectAmber'
+import InsectAmberGallery from './InsectAmberGallery.vue'
 
 const specimenSheet = { image: '/images/Research_Field/Realistic_Rendering_03.png', width: 1458, height: 1331 }
 const materialSheet = { image: '/images/Research_Field/Realistic_Rendering_01.png', width: 1565, height: 390 }
@@ -87,12 +87,8 @@ const collections = [
 const materialStudies = [
   { image: 'marbled-surface.png', label: 'Marbled surface', alt: 'Pale rounded form with dark veins and a soft highlight.' },
   { image: 'golden-cylinder.png', label: 'Golden cylinder', alt: 'Warm golden cylinder with fine vertical ridges and a glossy rim.' },
-  { image: 'amber-like-inclusion.png', label: 'Amber-like inclusion', alt: 'Insect silhouette visible through a glossy amber-colored form.' },
   { image: 'glossy-green-rabbit.png', label: 'Glossy green rabbit', alt: 'Green rabbit with bright highlights following its curved surface.' },
 ]
-
-const amberImage = (stem: string) => withBase('/images/Material_Studies/Insect_Amber/' + stem + '.webp')
-const amberFinish = (stem: string) => stem.split('-').slice(2).join(' · ')
 
 const active = reactive({ specimens: 0, materials: 0 })
 </script>
@@ -150,24 +146,13 @@ const active = reactive({ specimens: 0, materials: 0 })
     </section>
 
     <section id="insect-amber-gallery" class="material-studies" aria-labelledby="insect-amber-title">
-      <header class="material-studies-head">
+      <header class="gallery-head material-studies-head">
         <h3 id="insect-amber-title">Insects in amber</h3>
-        <p class="amber-meta">Crystal surface and volume path tracing · 1024 × 1024 · 2048 samples per pixel</p>
+        <a class="crystal-text-link" :href="withBase(pages.rendering + '#insects-in-amber')">
+          View the full amber gallery <span aria-hidden="true">→</span>
+        </a>
       </header>
-      <div class="material-study-grid">
-        <figure v-for="study in insectAmber" :key="study.stem">
-          <a class="amber-image-link" :href="amberImage(study.stem)">
-            <img
-              :src="amberImage(study.stem)" :alt="study.specimen + ' in amber, ' + amberFinish(study.stem)"
-              width="1024" height="1024" loading="lazy" decoding="async"
-            />
-          </a>
-          <figcaption>
-            {{ study.specimen }}
-            <span class="amber-finish">{{ amberFinish(study.stem) }}</span>
-          </figcaption>
-        </figure>
-      </div>
+      <InsectAmberGallery featured />
     </section>
   </section>
 </template>
@@ -219,15 +204,10 @@ const active = reactive({ specimens: 0, materials: 0 })
 .material-studies { margin-top: clamp(24px, 4vw, 36px); scroll-margin-top: 84px; }
 .material-studies-head { margin-bottom: 14px; }
 .material-studies h3 { font-size: clamp(1.3rem, 2.8vw, 1.7rem); }
-.material-study-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(9px, 2vw, 16px); }
+.material-study-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(9px, 2vw, 16px); }
 .material-study-grid figure { overflow: hidden; border: 1px solid var(--cr-line); border-radius: 12px; background: var(--cr-surface-fill); }
 .material-study-grid img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
 .material-study-grid figcaption { padding: 9px 10px; color: var(--cr-ink); font-size: .86rem; font-weight: 650; }
-.amber-meta, .amber-finish { display: block; color: var(--cr-muted); font-size: .83rem; font-weight: 400; }
-.amber-meta { margin: .3rem 0 0; }
-.amber-finish { margin-top: .15rem; }
-.amber-image-link { display: block; }
-.amber-image-link:focus-visible { outline: 3px solid var(--cr-accent); outline-offset: -4px; }
 @media (max-width: 760px) {
   .material-study-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery-grid { grid-template-columns: minmax(0, 1fr); }

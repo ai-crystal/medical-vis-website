@@ -16,6 +16,12 @@ aside: false
 </CardGrid>
 
 
+## Insects in amber
+
+Crystal’s surface and volume path tracer renders each CT specimen inside a modeled resin body. Select an image to open its 1024 × 1024 render at 2048 samples per pixel.
+
+<InsectAmberGallery />
+
 ## Special Effects of Volume
 
 <Swiper :items="[
