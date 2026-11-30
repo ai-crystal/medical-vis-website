@@ -76,12 +76,16 @@ Read **RayCasting / Normal** as two menu selections. In **Visualizer Settings**,
 
 | Mode | How it samples the volume |
 | --- | --- |
-| `Normal` | Uses the Kroes sampler for both scattering locations and visibility toward lights. |
+| `Normal` | On CUDA, uses JitterRayMarching for both scattering locations and visibility toward lights. |
 | `RayMarching` | Tests for scattering at successive sample positions using local opacity. The sampling step influences how finely it follows the density field. |
-| `KroesRayMarching` | Accumulates extinction along the ray until it reaches a randomly sampled optical depth. Select this to request the default sampler explicitly. |
+| `JitterRayMarching` | Accumulates extinction along the ray until it reaches a randomly sampled optical depth. Select this to request the default sampler explicitly. |
 | `NullScattering` | Proposes collisions using an upper bound on extinction. The local extinction determines which candidates are real interactions. This selects the null-collision sampler within the renderer of the same name. |
 
-**Try the NS modes on one volume.** Make a copy of **Manix-KM**. With the scene closed, set `<needScatterPoints value="off"/>` under `Film` in the copied XML, then reopen it. When 3DGS scatter-point capture is on, Crystal switches to the null-collision sampler even if the saved mode says Kroes. Keep **Max Scattering**, the lighting and the transfer function fixed. First compare Normal with Kroes as a baseline, then try RayMarching or NullScattering and compare at the same accumulated SPP.
+**Try the NS modes on one volume.** Open **Manix-KM**. Keep **Max Scattering**, the lighting and the transfer function fixed. On CUDA, compare Normal and JitterRayMarching as a baseline. Then try RayMarching or NullScattering and compare at the same accumulated SPP.
+
+**Tune highlights.** With the KroesScattering shading model, the volume gradient supplies the normal and controls how much surface reflection contributes. Set a nonzero **Specular** color on the intensity range that should shine and lower its **Roughness**. Compare at 2048 SPP before narrowing the opacity transition or changing intensity interpolation.
+
+**Reduce preview work.** Set Film to 512 × 512 or 640 × 640, RGB, with a total limit of 128–256 SPP. Keep one scattering event and one SPP per frame when editing. Larger Sampling and Shadow steps can further reduce work, but check thin features and shadows before keeping those steps for the final image.
 
 **IsoSurface — which boundary the ray hits**
 
