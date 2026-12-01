@@ -21,7 +21,7 @@ export default defineNavbarConfig([
   {
     text: 'Research',
     items: [
-      { text: 'Photo-Realistic Rendering', link: '/medical-vis/Research_Field/Realistic_Rendering.md' },
+      { text: 'Photo-Realistic Rendering Gallery', link: '/medical-vis/Research_Field/Realistic_Rendering.md' },
       { text: 'Neural Rendering', link: '/medical-vis/Research_Field/Neural_Rendering.md' },
       { text: 'Image Analysis', link: '/medical-vis/Research_Field/Image_Analysis.md' },
       { text: 'Geometry processing', link: '/medical-vis/Research_Field/Geometry_Process.md' },
@@ -48,6 +48,7 @@ export default defineNavbarConfig([
         text: 'Workflows',
         items: [
           { text: 'Transfer Function Handbook', link: `${manual}/Transfer_Function_Handbook.md` },
+          { text: 'Photo-Realistic Rendering', link: `${manual}/Realistic_Rendering.md` },
           { text: 'Mapping and Segmentation', link: `${manual}/Mapping_and_Segmentation.md` },
           { text: '3D Gaussian Splatting', link: `${manual}/Gaussian_Workflow.md` },
         ],

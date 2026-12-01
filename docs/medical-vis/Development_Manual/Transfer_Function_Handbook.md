@@ -208,7 +208,7 @@ After · Same camera and 2048 SPP. Setting opacity at 0.40 to zero reveals the e
 
 <span id="dental-ct"></span><span id="dental-transfer-function"></span><span id="dental-lighting"></span><span id="_1-set-the-source-window-and-opacity-curve"></span>
 
-The dental CT case now has its own [Photo-Realistic Rendering walkthrough](../Research_Field/Realistic_Rendering.md#dental-ct).
+The dental CT case now has its own [Photo-Realistic Rendering walkthrough](./Realistic_Rendering.md#dental-ct).
 
 ## Use a registered mask to reveal one label at a time <span id="discrete-labels" class="handbook-anchor" data-handbook-peer="discrete-labels"></span>
 

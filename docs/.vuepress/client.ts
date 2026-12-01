@@ -9,9 +9,11 @@ import DatasetCatalog from './theme/components/DatasetCatalog.vue'
 import DatasetResources from './theme/components/DatasetResources.vue'
 import ProfileHeader from './theme/components/ProfileHeader.vue'
 import GaussianViewer from './theme/components/GaussianViewer.vue'
+import { useRenderingGuideRedirect } from './theme/data/renderingGuideRedirect'
 import './theme/styles/custom.css'
 
 export default defineClientConfig({
+  setup: useRenderingGuideRedirect,
   enhance({ app }) {
     app.component('Swiper', Swiper)
     app.component('HandbookLanguage', HandbookLanguage)

@@ -208,7 +208,7 @@ CLTF 在相邻节点之间线性插值。若 x 在 x₁ 与 x₂ 之间，则 t=
 
 <span id="dental-ct"></span><span id="dental-transfer-function"></span><span id="dental-lighting"></span><span id="_1-设定强度窗口和不透明度曲线"></span>
 
-牙齿 CT 的完整调节过程见[真实感渲染案例](../Research_Field/Realistic_Rendering_ZH.md#dental-ct)。
+牙齿 CT 的完整调节过程见[真实感渲染案例](./Realistic_Rendering_ZH.md#dental-ct)。
 
 ## 用强度和离散掩膜显示同一体数据 <span id="discrete-labels" class="handbook-anchor" data-handbook-peer="discrete-labels"></span>
 

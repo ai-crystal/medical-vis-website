@@ -8,7 +8,7 @@ import { pages } from '../data/navigation'
     <header class="crystal-section-head dental-showcase-copy">
       <h2 id="dental-study-title">Pearly enamel from dental CT</h2>
       <p>A close-up volume rendering with translucent crown edges, warm gum tones and fine reflections on the bone.</p>
-      <a class="crystal-text-link" :href="withBase(pages.rendering + '#dental-ct')">
+      <a class="crystal-text-link" :href="withBase(pages.renderingGuide + '#dental-ct')">
         Explore the rendering technique <span aria-hidden="true">↗</span>
       </a>
     </header>
