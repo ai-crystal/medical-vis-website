@@ -206,6 +206,51 @@ Before · Manix, 640 × 640, 2048 SPP. Warm midrange tissue overlaps the collarb
 
 After · Same camera and 2048 SPP. Setting opacity at 0.40 to zero reveals the eye sockets, teeth and collarbones.
 
+## Recreate pearly enamel from dental CT <span id="dental-ct" class="handbook-anchor" data-handbook-peer="dental-ct"></span>
+
+In this exercise you will give the jawbone a fine sheen and let the highlights follow the curved crowns and lower incisal edges. All five renders use the same 771 × 435 × 296 scan. The last two share a close-to-frontal view, lighting, interpolation and 2048 SPP. Only the intensity window and CLTF change between those two.
+
+<img src="/images/Development_Manual/transfer-functions/dental-ns-comparison-en.webp" alt="Five dental CT renders with matching close-ups. The final pair shares a camera and lighting, with the original and enamel transfer functions side by side." width="1560" height="632" loading="lazy" decoding="async" />
+
+[Open the finished close-up at native pixel size](/images/Development_Manual/transfer-functions/dental-ns-enamel-detail.webp).
+
+Download the [starting scene with the original curve](/downloads/transfer-functions/tooth-ns-cltf-baseline.xml) and the [finished enamel scene](/downloads/transfer-functions/tooth-ns-pearly-enamel.xml). Place both beside your copy of `tooth_771x435x296_int16.inforaw`. The XML files contain the settings. The scan is separate, and `PaperMillE2000.hdr` comes from the Crystal Demo resources.
+
+### 1. Set the source window and opacity curve <span id="dental-transfer-function" class="handbook-anchor" data-handbook-peer="dental-transfer-function"></span>
+
+1. Open the starting scene. In **Visualizer Settings**, use **NullScattering → JitterRayMarching** on GPU, enable **RayMarching Jittering** and set **Max Scattering** to **3**. Use a benchmark step of **0.11**, sampling **0.079** and shadow **0.11**. In **Volume Settings**, use **MonotoneCubic** intensity interpolation and set **Max Gradient Mag** to **5600**.
+2. In **Volume Settings**, turn off **Automatic intensity range** and set **Intensity minimum** to **−1100** and **Intensity maximum** to **2600**. The curve uses normalized intensity `(source value + 1100) / 3700`, clamped to 0–1. A node at **0.600** corresponds to a source value of **1120** in this window. Changing the window afterwards moves the tissue bands relative to the scan.
+3. In **Data Mapper → Transfer functions**, select **Intensity only**, **CLTF (linear)** and **KroesScattering**. Select **Interpolate** under **New node colors** if you plan to insert intermediate nodes. Set the global **Density Scale** to **0.92**. Select each node to enter its position, opacity, diffuse and specular colors, and roughness.
+
+| Normalized intensity | Opacity | Diffuse RGB | Specular strength | Roughness |
+|---:|---:|---|---:|---:|
+| 0.000 | 0.00 | 0.120, 0.060, 0.045 | 0.025 | 0.92 |
+| 0.390 | 0.00 | 0.220, 0.090, 0.075 | 0.025 | 0.92 |
+| 0.450 | 0.06 | 0.305, 0.158, 0.135 | 0.035 | 0.91 |
+| 0.523 | 0.29 | 0.367, 0.232, 0.190 | 0.070 | 0.83 |
+| 0.600 | 0.42 | 0.390, 0.301, 0.230 | 0.4148 | 0.56 |
+| 0.680 | 0.55 | 0.483, 0.434, 0.352 | 0.610 | 0.46 |
+| 0.752 | 0.66 | 0.564, 0.553, 0.483 | 0.610 | 0.28 |
+| 0.860 | 0.80 | 0.623, 0.619, 0.546 | 0.890 | 0.22 |
+| 1.000 | 0.93 | 0.681, 0.677, 0.603 | 0.720 | 0.24 |
+
+The table uses RGB values from the XML in the 0–1 range. Use the same specular value in all three channels. Keep opacity at zero through **0.390** and increase it gradually so the gum line remains visible. At **0.600–0.680**, use broader highlights to bring out the fine texture of the bone above the incisors. Starting at **0.752**, lower roughness to tighten the reflections on the crowns. The bands classify by scan intensity, so some dense bone can share the crown settings.
+
+**Specular** controls highlight strength. **Roughness** controls its spread. With **KroesScattering**, high gradients give more weight to surface-like reflection and low gradients leave more weight for volume scattering. Keep the opacity rise gradual so light can reach further into the transition at the tooth boundary. Try changing **Max Scattering** from 3 to 1 at fixed lighting and compare the darker part of the crowns before you restore it to 3.
+
+### 2. Shape the highlights with light <span id="dental-lighting" class="handbook-anchor" data-handbook-peer="dental-lighting"></span>
+
+1. In **Environment Light Settings**, choose the Demo `PaperMillE2000.hdr` for illumination. Set its scale to **1.31**, rotation to **X 8°, Y 28°** and turn off **Using Map Background**. Use a dark constant background (RGB **0.0192, 0.016, 0.0136**, scale 1). Keep HDR illumination enabled.
+2. In **Light Settings**, enable the lights, hide their geometry, and add two rectangular area lights. The narrower key gives the curved crowns and incisal edges distinct reflections. The wider fill softens tooth shadows. Use the camera from the starting scene while setting the lights.
+
+| Area light | Longitude / latitude | Distance | Width × height | Scale | RGB |
+|---|---|---:|---|---:|---|
+| Key | 287° / 76° | 24 | 5.3 × 10 | 6.2 | 1.00, 0.995, 0.955 |
+| Fill | 237° / 84° | 24 | 14 × 12 | 1.05 | 1.00, 0.98, 0.92 |
+
+3. In **Camera Settings**, use the saved view with exposure **0.34**, vertical field of view **15.5°**, lens radius **0.12** and focal distance **46**. The scene flips the volume along X to match the orientation of the historical illustration. Use a lens radius of zero to inspect finer texture. Move the key light a few degrees at a time to position the highlights. If the jaw looks metallic, reduce Specular around **0.600–0.680**. If the crowns look flat white, reduce the key scale or camera exposure.
+4. Render both XMLs at **1024 × 1024** with **2048 SPP**. In the same crop, check the fine sheen on the bone above the two upper incisors, the light-to-dark transition across their curved fronts, and the small highlights along the lower incisal edges. This exercise approximates the appearance in the historical illustration.
+
 ## Use a registered mask to reveal one label at a time <span id="discrete-labels" class="handbook-anchor" data-handbook-peer="discrete-labels"></span>
 
 Open **02-dptf-before.xml**. Two scalar fields now contribute to one image. The intensity volume provides variation *inside* each structure. The mask assigns one integer ID to each voxel. A continuous curve works well for the first field. A discrete table lets you change a whole labeled region with one edit. This exercise uses two one-dimensional mappings combined at render time. The advanced scalar–gradient grid has a different purpose.

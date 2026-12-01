@@ -1,0 +1,170 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Scene>
+  <Camera>
+    <CameraType value="perspective" />
+    <Exposure value=".34" />
+    <PixelJittering value="on" />
+    <ToWorld rotateXY="0,180" translate=".15,0,-54" />
+    <Fov value="15.5" />
+    <OrthoScale value="4" />
+    <LensRadius value=".12" />
+    <FocalDistance value="46" />
+    <BackgroundLensRadius value="0.34" />
+  </Camera>
+  <Film>
+    <Resolution height="1024" width="1024" />
+    <type value="RGB" />
+    <needScatterPoints value="off" />
+    <isSppNeedLimitation value="on" />
+    <SppLimitationCount value="2048" />
+  </Film>
+  <Visualizer>
+    <VisualizerType type="NullScattering" maxScattering="3" device="GPU" SppOneFrame="1" />
+    <VisualizerMode value="JitterRayMarching" />
+    <StepLengthBenchMark value="0.11" />
+    <StepLength shadow=".11" sampling=".079" />
+    <RayMarchingJittering value="on" />
+  </Visualizer>
+  <Filter>{"FilterRadius":1,"OutlierMode":0,"Outlier_K":1.0}</Filter>
+  <VolumeAssets>{"managedRoot":"","ownedSources":[]}</VolumeAssets>
+  <DataGeneration>
+    <GenerateGaussianModel value="off" />
+    <GaussianReconstructionFilter value="off" />
+  </DataGeneration>
+  <SceneGeometry>
+    <MedicalVolumeData>
+      <DataFile filePath="tooth_771x435x296_int16.inforaw" fileType="inforaw" interpolation="MonotoneCubic" pathType="SceneFile" reassignMaskValues="0" type="Intensity" valueDomain="ObservedRange" />
+      <IntensityClamp AutoAdjust="0" max="2350" min="-999" />
+      <GradientClamp max="5600" />
+      <DataDim SpacingScale="0.1" Resolution="771,435,296" VoxelSpacing="0.200000,0.199997,0.230000" />
+      <Structure type="Texture3D" />
+      <Transform>
+        <Bound end="1.000000,1.000000,1.000000" start="0.000000,0.000000,0.000000" />
+        <Permute Axis="0,1,2" />
+        <Flip Axis="1,0,0" />
+        <RotateXY X="-18" Y="1" />
+        <Translate X="0" Y="0" Z="0" />
+        <ResizeScale ReCalculateVoxelSpacing="on" value="1" />
+      </Transform>
+    </MedicalVolumeData>
+    <VisLight>
+      <LightSettings showLight="Off" useLight="On" />
+      <QuadAreaLight>
+        <Size x="5.3" y="10" />
+        <Distance value="24" />
+        <SphericalCoordinate longitude="287" latitude="76" />
+        <Radiance R="1" G=".995" B=".955" scale="6.2" />
+      </QuadAreaLight>
+      <QuadAreaLight>
+        <Size x="14" y="12" />
+        <Distance value="24" />
+        <SphericalCoordinate longitude="237" latitude="84" />
+        <Radiance R="1" G=".98" B=".92" scale="1.05" />
+      </QuadAreaLight>
+    </VisLight>
+    <SceneLight>
+      <HdrEnvironmentLight>
+        <EnvironmentLightType illumin="map" backgroundRotate="on" background="Constant" value="SphericalSampling" usingIllumin="on" />
+        <IlluminRadianceScale value="1.31" />
+        <BackgroundRadianceScale value="1" />
+        <ConstBackgroundRadiance B="0.0136" R="0.0192" G="0.016" />
+        <ConstIlluminRadiance B="1" R="1" G="1" />
+        <EnvironmentLightFile filePath="SceneGeometry-Demo/EnvironmentLight/PaperMillE2000.hdr" pathType="Demo" weight="equation" />
+        <EnvironmentBackgroundFile filePath="SceneGeometry-Demo/EnvironmentLight/PaperMillE2000.hdr" pathType="Demo" weight="equation" />
+        <RotateXY X="8" Y="28" />
+        <BackgroundRotateXY X="0" Y="178.60001" />
+      </HdrEnvironmentLight>
+    </SceneLight>
+  </SceneGeometry>
+  <DataMapper>
+    <DataMapperMode CLTF_FETCH_MODE="OnlyIntensity" value="DM_Mode_CLTF" />
+    <ScalarLinearTF_Attributes>
+      <SDF value="KroesScattering" />
+    </ScalarLinearTF_Attributes>
+    <ScalarLinearTF>
+      <Type value="Intensity" />
+      <GlobalProperties>
+        <GlobalDensityScale value="0.92000002" />
+      </GlobalProperties>
+      <OneNodeProperties>
+        <DensityScale />
+        <Opacity />
+        <Emission />
+        <Absorption />
+        <Scattering />
+        <Diffuse />
+        <Specular />
+        <Roughness />
+        <Metallic />
+        <HG_Phase />
+      </OneNodeProperties>
+      <NodesPropertiesArray>
+        <Node>
+          <NormalizedIntensity value="0" />
+          <DensityScale value="1" />
+          <Opacity value="0" />
+          <Emission B="0" G="0" R="0" />
+          <Absorption B="0" G="0" R="0" />
+          <Scattering B="0.083993584" G="0.070961319" R="0.1063108" />
+          <Diffuse B="0.053253897" G="0.039088387" R="0.077511735" />
+          <Specular B="0.061000001" G="0.067000002" R="0.075000003" />
+          <Roughness value="0.54000002" />
+          <Metallic value="0" />
+          <HG_Phase value="0" />
+        </Node>
+        <Node>
+          <NormalizedIntensity value="0.41874552" />
+          <DensityScale value="1" />
+          <Opacity value="0" />
+          <Emission B="0" G="0" R="0" />
+          <Absorption B="0" G="0" R="0" />
+          <Scattering B="0.083993584" G="0.070961319" R="0.1063108" />
+          <Diffuse B="0.0078431377" G="0.0078431377" R="0.30980393" />
+          <Specular B="0.88627458" G="0.88627458" R="0.78039223" />
+          <Roughness value="0.40000001" />
+          <Metallic value="0" />
+          <HG_Phase value="0" />
+        </Node>
+        <Node>
+          <NormalizedIntensity value="0.48303121" />
+          <DensityScale value="1" />
+          <Opacity value="0.56454551" />
+          <Emission B="0" G="0" R="0" />
+          <Absorption B="0" G="0" R="0" />
+          <Scattering B="0.083993584" G="0.070961319" R="0.1063108" />
+          <Diffuse B="0.015686275" G="0.027450982" R="0.027450982" />
+          <Specular B="0.92549026" G="0.92549026" R="0.92549026" />
+          <Roughness value="0.46000001" />
+          <Metallic value="0" />
+          <HG_Phase value="0" />
+        </Node>
+        <Node>
+          <NormalizedIntensity value="0.48303121" />
+          <DensityScale value="1" />
+          <Opacity value="0.81818181" />
+          <Emission B="0" G="0" R="0" />
+          <Absorption B="0" G="0" R="0" />
+          <Scattering B="0.18439502" G="0.21427514" R="0.36447856" />
+          <Diffuse B="0.094117656" G="0.094117656" R="0.094117656" />
+          <Specular B="0.92156869" G="0.96078438" R="0.97254908" />
+          <Roughness value="0" />
+          <Metallic value="0" />
+          <HG_Phase value="0" />
+        </Node>
+        <Node>
+          <NormalizedIntensity value="1" />
+          <DensityScale value="1" />
+          <Opacity value="1" />
+          <Emission B="0" G="0" R="0" />
+          <Absorption B="0" G="0" R="0" />
+          <Scattering B="0.5175665" G="0.63462204" R="0.6959374" />
+          <Diffuse B="0.63529414" G="0.63529414" R="0.63529414" />
+          <Specular B="0.74117649" G="0.74117649" R="0.74117649" />
+          <Roughness value="0" />
+          <Metallic value="0" />
+          <HG_Phase value="0" />
+        </Node>
+      </NodesPropertiesArray>
+    </ScalarLinearTF>
+  </DataMapper>
+</Scene>
