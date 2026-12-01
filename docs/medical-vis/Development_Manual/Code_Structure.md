@@ -1,226 +1,192 @@
 ---
-title: Code Structure
-PageLayout: 'custom' 
+title: Architecture and Code Structure
 navbar: true
 aside: true
 ---
 
-# Code Structure
+# Architecture and Code Structure
 
-[Documentation](./Documentation.md) · [Build Crystal Project](./Build_Crystal_Project.md) · [Volumes and Scenes](./Volumes_and_Scenes.md)
+Crystal has a shared C++/CUDA rendering engine, an application layer for scene and render operations, and independent Qt, command-line, Python and plugin entry points. Follow the execution routes below to see which module owns a configuration, buffer or operation.
+
+[Documentation](./Documentation.md) · [Build and test](./Build_Crystal_Project.md) · [Module reference](#module-reference)
 
 ## Module architecture
 
-![Crystal module architecture with GUI, CLI and Python entry points, application and plugin boundaries, and the shared C++/CUDA engine.](/images/Development_Manual/current/module-architecture.svg)
+![Execution and ownership diagram showing Qt, CLI and Python above scene I/O, application services and plugin jobs, with a shared scene and rendering engine underneath.](/images/Development_Manual/current/module-architecture.svg)
 
-*Figure 1. Execution routes and ownership at the module level. The graph shows the interactive viewport, public renderer and plugin job paths. The desktop architecture Help separately shows generated include dependencies.*
+The arrows show calls and data flow across the main boundaries. Desktop **Help → Architecture** also includes an include-dependency view generated from the local build's source tree.
 
-| Source location | Owns | Read it when… |
+| Entry point | Execution route | Where the result goes |
 | --- | --- | --- |
-| `src/CrystalGUI` | Home window, Qt workspaces, rendering worker and viewport, volume and mapping editors | Adding interaction, a visual control or display behavior |
-| `src/CrystalCmd` and `src/PystalBinding` | CLI entry points and Python argument/array adaptation | Exposing a repeatable render workflow |
-| `src/CrystalCore` | Public `Renderer`, `SceneCodec`, volume services and `RenderJob` | Loading/saving scenes, implementing a host service or dispatching a render job |
-| `src/CrystalPlugins` | Versioned C ABI, plugin host and renderer adaptation | Extending a native plugin or checking compatibility |
-| `src/CrystalAlgorithm/Scene`, `Camera`, `Light`, `Material`, `Shape` | Scene aggregation, camera/Film, optical inputs and geometry | Tracing camera or world coordinates, lights, shapes and materials |
-| `src/CrystalAlgorithm/Visualizer` | Renderer selection and integration algorithms | Changing renderer behavior or supported combinations |
-| `src/CrystalAlgorithm/Volume` and `Utility` | Typed grids, asset I/O, memory and sampling, CUDA views and acceleration | Changing layout, decoding, transforms, allocation or sampling |
-| `src/CrystalAlgorithm/DataMapper` | Channel and document mapping, validation and runtime lookup data | Changing how samples become materials |
-| `src/CrystalAlgorithm/Preprocess`, `Postprocess`, `DeepLearning` | Data preparation, output processing and data generation | Tracing derived data or Gaussian project export |
-| `Support/PyScripts`, `Support/GS3D`, `Support/Tests` | Offline utilities, local Gaussian training and regression entry points | Reproducing a conversion, postprocessing job or test |
+| Desktop rendering | `CrystalGUI` → worker and scene adapters → shared Scene and Visualizer | The worker publishes an owned frame to the viewport |
+| Headless or Python | `CrystalCmd` or `PystalBinding` → `CrystalApplication::Renderer` → shared Scene and Visualizer | The caller obtains an image, exported scene or data product |
+| Plugin job | Desktop plugin workspace, CLI or Python → `RenderJob` → `CrystalPlugins` host and adapter → shared engine for built-in plugins | Each job copies its result through the render ABI |
+| Offline data preparation | `Support/PyScripts` and native Volume/Preprocess services | An INFORAW asset, mesh or derived label volume that a later scene can open |
 
-`scene_crystal` assembles the ordinary scene around the selected renderer. `largescale` handles the large-scale scene family. Renderer IDs and scene family names serve different purposes. Use `CrystalCmd --list-renderers` to check which renderers your build actually implements.
+Scene families and renderer IDs are separate settings. `Scene_crystal` assembles a conventional rendering scene. `Scene_largescale` owns the large-scale scene family. The Visualizer dispatches through `RendererRegistry`. Use `CrystalCmd --list-renderers` to inspect the algorithms available in a particular build.
 
 ## Runtime lifecycle
 
-![Frame workflow from scene configuration and data preparation through CUDA views, renderer execution, Film and output.](/images/Development_Manual/current/frame-lifecycle.svg)
+![Frame workflow from scene configuration and volume preparation through a device view, renderer, Film and output.](/images/Development_Manual/current/frame-lifecycle.svg)
 
-*Figure 2. Scene assets and current settings produce a consistent render state. The renderer samples borrowed views and writes Film. Output and GUI presentation consume that result.*
+1. **Decode a scene or construct a session.** `SceneCodec` reads the XML or JSON scene when the build includes SceneIO. GUI, CLI and Python also expose ways to initialize a session from resources. `ScenePreset` retains editable declarations such as camera, intensity window, rendering mode and the mapping document.
+2. **Resolve the resources.** `VolumeSceneLoader` resolves volume paths and builds the plan for the shared grid. The scene prepares volume textures, acceleration, lights, geometry, Film, and compiled optical lookups for the requested renderer. Asset resolution follows the owning scene or the Demo resource root.
+3. **Publish changes at a safe point.** The GUI queues requests for its render worker. The synchronous Renderer API applies edits between calls. For compiled mappings and dataset replacement, a validated candidate becomes active only after preparation succeeds. Host owners keep resources alive while CPU readers or CUDA kernels use their views.
+4. **Trace and accumulate.** Camera builds rays, Visualizer traverses volume or mesh data, DataMapper provides the optical sample, and the integrator evaluates lighting and updates Film. When camera, lights, mapping or volume changes the rendered result, the corresponding requests invalidate accumulation. Acceleration structures have their own revision checks.
+5. **Read back or present.** Film holds accumulated channels, dimensions and sample count. Output adapters use these to return arrays, export images or deliver completed frames. The Qt worker publishes an owned `QImage`. The OpenGL widget uploads that image and presents it independently of the CUDA renderer.
 
-1. **Decode and resolve.** `SceneCodec` reads XML/JSON where applicable. The loading plan resolves paths, checks shared source dimensions and derives the ProcessedGrid.
-2. **Prepare host-owned resources.** Volume objects own buffers, arrays and texture handles. DataMapper owns compiled lookup buffers and bounds. Device structs borrow only the views they need.
-3. **Publish at a frame boundary.** A complete valid candidate replaces the active state at a render-safe point. A failed preparation keeps previously committed resources. Volume, camera, lights and mapping revisions determine whether cached acceleration and Film accumulation are reusable.
-4. **Render and present.** The registry and Visualizer select the algorithm. Film accumulates results. The desktop display reads the current frame and presents it in the viewport. CLI/Python return output to the caller according to their API.
+| State | Owner | Common boundary error |
+| --- | --- | --- |
+| Scene document and editable settings | `ScenePreset` and scene codecs | Changing how an asset is resolved when the program starts in another directory |
+| Host allocations, texture handles and Film | Scene and its resource-owning subsystems | Releasing resources while a render or consumer still uses them |
+| CUDA launch data | Non-owning device views assembled from the active scene | Copying a host-only RAII owner into a CUDA view |
+| Published GUI frame | Rendering worker and display widget | Borrowing Film memory that can be reallocated on resize |
 
-For an intensity or mapping issue, trace **source sample → stored window → normalized value → compiled mapping → optical properties → renderer**. For a geometry issue, trace **SourceGrid → shared transform → ProcessedGrid → volume/world/camera transforms**. These are separate axes of diagnosis.
+### Volume data from file to sample
+
+`DataDim` describes the common source grid. An INFORAW file can initialize missing dimensions and spacing. Source-axis spacing and the scene orientation feed the processed grid via the shared permutation, flip and resize plan. An attached or replacement mask must remain aligned with Intensity in the processed grid. Continuous intensity supports linear or monotone cubic reconstruction. Label channels use label-preserving nearest sampling or label voting where supported.
+
+Trace discrepancies in order **file values → source grid → oriented/processed grid → intensity normalization → sampling**. This isolates errors caused by conversion, spacing, interpolation or a changed intensity window. The current volume path uses INFORAW, with legacy RAW/INFO/ZIPRAW import handled by the loading and migration services. DICOM preparation runs in Python and produces an INFORAW asset. [Volumes and scenes](./Volumes_and_Scenes.md) · [INFORAW format](https://github.com/ai-crystal/CrystalVis/blob/main/Support/Docs/inforaw-format.md).
+
+### DataMapper, materials and integration
+
+| Stage | Owner | Reads and produces |
+| --- | --- | --- |
+| Bind inputs | DataMapper and Volume | Resolves intensity, gradient magnitude, registered labels and available spatial features |
+| Classify and map | `MappingDocument`, CLTF/DPTF and `MappingView` | Converts features into continuous appearance or a material identity with optical parameters |
+| Validate and compile | `MappingCompatibility`, `MappingCompiler`, `DataMapperManager` | Checks renderer/mode/backend and resource requirements, builds host-owned tables and views, publishes a revision |
+| Evaluate optics | Material/MaterialModel | Evaluates reflection or transport from material parameters |
+| Integrate | Visualizer | Owns ray events, visibility, light sampling, path throughput and Film writes |
+
+The XML/JSON scene stores mapping declarations, including advanced materials when enabled. Compiled lookup arrays and textures belong to the live scene. The renderer reads an optical sample through the view. A successful mapping update invalidates dependent majorants and accumulation. A failed candidate leaves the prior mapping revision available. [DataMapper implementation contract](https://github.com/ai-crystal/CrystalVis/blob/main/Support/Docs/datamapper-implementation-contract.md) · [Material and transport contract](https://github.com/ai-crystal/CrystalVis/blob/main/Support/Docs/volume-material-contract.md).
+
+#### Renderer compatibility
+
+| Mapping contract | Renderers and conditions |
+| --- | --- |
+| Legacy optical attributes | The compiled adapter supports RayCasting, NullScattering, CUDA IsoSurface and CUDA NPR, subject to the renderer's optical controls. Legacy channel availability and optical model requirements are checked independently. |
+| LocalMedium and MaterialBoundary | RayCasting / Normal on CPU or CUDA. Boundary reflection needs a scalar interval or exact-label classifier with definite interfaces. Measured reflection uses this boundary contract. |
+| StylizedDisplay and style images | NonPhotorealisticRenderer (NPR / NRR) on CUDA. View-dependent style lookup uses the shading context. |
+| SurfaceVolume | SurfaceVolumePathTracing / Normal on CPU or CUDA. A two-endpoint scalar classifier links to a single nonemissive GGX dielectric host. A co-registered mask can supply colored absorption where the scene configures it. |
+
+VPT and mesh/volume paths have their own sampling and shading requirements. The advanced boundary and style modes are validated separately. Photon mapping has no implemented mapping contract. Consult `MappingCompatibility.cpp` and the compiled renderer registry before extending a mode. [Transfer functions and segmentation](./Mapping_and_Segmentation.md) · [Transfer function handbook](./Transfer_Function_Handbook.md).
+
+## Module reference
+
+### Application and interfaces
+
+#### CrystalCore
+
+`Renderer` owns a synchronous rendering session. Its public entry points cover scene loading, camera and lights, volume controls, mapping, frame accumulation and result access. `SceneCodec` and its geometry and mapping adapters translate between XML/JSON and presets. `VolumeSceneLoader`, `SceneStore` and `VolumeMigrationService` own loading coordination, scene publication and managed-asset cleanup. `RenderJob` manages plugin execution. Application, volume, scene-I/O and job targets have separate dependency boundaries. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalCore).
+
+#### CrystalGUI
+
+Qt Widgets owns the launcher, workspaces, viewport and tool dialogs. Parameter editors update presets or submit requests through the render state boundary. The rendering worker owns iteration, publication and teardown. `DisplayWidget` owns Qt/OpenGL presentation. Theme, language and reusable setting controls are maintained in the GUI utility layer. Start in `DataMapper`, `Volume`, `Rendering` or `Display` when tracing a control into a frame. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalGUI).
+
+#### CrystalCmd
+
+The CLI enumerates the registered renderers, opens scenes, runs built-in or plugin rendering and invokes regression commands. Build options determine whether XML/JSON SceneIO and plugin adapters are available. The CLI delegates rendering to shared application services and has no Qt Widgets dependency. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalCmd) · [Headless examples](./Build_Crystal_Project.md#run-without-the-gui).
+
+#### PystalBinding and pycrystal
+
+The binding adapts Python arguments, errors and NumPy memory to the shared `Renderer`. `pycrystal_core` is the compiled ABI-specific extension, and `Support/PyScripts/pycrystal` is the Python package. Volume buffers use contiguous `[z][y][x]` arrays and spatial settings use XYZ. Apply mutations between frames and use the returned owned array across calls. [Binding source](https://github.com/ai-crystal/CrystalVis/tree/main/src/PystalBinding) · [Python API](https://github.com/ai-crystal/CrystalVis/blob/main/Support/Docs/python-api.md).
+
+#### CrystalPlugins
+
+`ImagePluginAPI.h` and `RenderPluginAPI.h` define versioned C ABIs. The host owns module lifetime and validates loadable interfaces. Built-in renderer modules adapt the same engine via `CrystalVolumePluginRuntime`. An instance stays inside the module that created it, including destruction. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalPlugins) · [Plugin lifecycle](#render-plugin-lifecycle).
+
+### Rendering engine
+
+The following paths are relative to `src/CrystalAlgorithm`.
+
+#### Scene
+
+`ScenePreset` aggregates configuration. `Scene_crystal` and `Scene_largescale` own instantiated resources and apply changes. `SceneKernelState` projects the needed runtime views for CPU or CUDA execution. Look here for ownership, preparation order and resource invalidation, including what changes after a new volume or transfer function. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Scene).
+
+#### Volume
+
+Owns typed volume buffers, INFORAW decoding and asset access, source/processed grid transforms, intensity domains and channel texture views. This module also provides reconstruction, empty-space acceleration and the data-side mask/erase, mesh voxelization and specimen operations. `MedicalVolumeView` and `VolumeChannelView` expose only what sampling needs. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Volume) · [Volume lifecycle](https://github.com/ai-crystal/CrystalVis/blob/main/Support/Docs/volume-dataset-implementation.md).
+
+#### DataMapper
+
+Owns channel-based CLTF/DPTF, declarative advanced mapping, CPU validation and compiled lookup resources. It manages exact-label rules, classifiers, spatial and style appearance inputs, renderer admission, and candidate publication. `MappingView` evaluates a sample for the integrator. Keep GUI drafting, classification, optical evaluation and path integration within their respective modules. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/DataMapper).
+
+#### Material
+
+Owns optical parameter types and stateless reflection and volume-scattering math used by rendering, alongside surface materials and textures for mesh transport. Material definitions are scene configuration. Runtime shading consumes the evaluated parameters. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Material).
+
+#### Light
+
+Owns point, directional and rectangular area lights, panoramic HDR environment maps, coordinate transforms and sampling. Environment background and illumination have separate modes. The integrator uses the light sample and then checks visibility and volume transmittance. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Light).
+
+#### Camera and Film
+
+Camera generates rays from raster or screen positions and applies projection, pose and lens settings. Film owns resolution, sample accumulation, optional G-buffers and image conversion. The viewport presents a completed frame separately. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Camera).
+
+#### Shape
+
+Owns mesh and geometric primitives, ray intersections and BVH construction/traversal. It supplies hit data to mesh and mixed volume/mesh renderers. Surface extraction, smoothing and simplification have separate preparation entry points. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Shape).
+
+#### Visualizer
+
+`RendererRegistry` describes stable renderer IDs, scene families and entry points. Visualizer owns dispatch and ray integration. Individual modules implement sampling, shading and output for ray casting, NS, iso-surface, NPR and path-tracing families. Shared volume reconstruction is supplied by Volume and the sampling helpers. The renderer chooses its allowed modes and validates optical compatibility before accepting a mapping. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Visualizer).
+
+#### Utility
+
+Defines CPU/CUDA math, spatial transformations, random sampling, spectra, spherical harmonics and memory helpers. These types sit below scene and renderer code. Keep reusable numerical and resource primitives here without introducing a dependency on GUI or application state. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Utility).
+
+### Preparation, output and 3DGS
+
+#### Preprocess
+
+Contains surface extraction and preparation such as the volume-to-mesh path. Surface processing and mesh-to-volume operations have execution entry points in the native geometry and volume modules. GUI processing tools submit work and handle file dialogs and progress. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Preprocess) · [Geometry processing guide](https://github.com/ai-crystal/CrystalVis/blob/main/Support/Docs/geometry-processing.md).
+
+#### Postprocess
+
+Applies filters to accumulated results and auxiliary buffers. Filtering policy belongs to the render/output pipeline. Camera and Film retain responsibility for raw accumulation and result dimensions. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/Postprocess).
+
+#### DeepLearning
+
+Owns 3D Gaussian capture and reconstruction helpers, multi-view data generation and Gaussian viewing support. The renderer supplies primary observations and completed frame data for capture. Viewer geometry, camera and OpenGL display run through a separate path from volume integration. Training scripts live in `Support/GS3D`. The website hosts a viewer for published models. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalAlgorithm/DeepLearning) · [Gaussian workflow](./Gaussian_Workflow.md).
+
+### Assets, tools and tests
+
+| Path | Responsibility |
+| --- | --- |
+| `Resources` | Demo scenes, referenced volume/HDR assets, UI translations, QSS and icons. A saved scene embeds its rendering settings and refers to external binary resources. |
+| `Support/PyScripts` | Python facade, offline volume preparation and validation/documentation tools |
+| `Support/GS3D` | Gaussian training project tooling and local training workflows |
+| `Support/Tests` | Format, resource ownership, CPU/CUDA numerical, application, plugin and native GUI checks |
+| `Support/Docs` | The architecture manifest, module change log and subsystem contracts used by desktop Help |
+
+## Rendering coordinates
+
+Track spaces in the order **source voxel indices → processed voxel indices → volume-local coordinates → visualization/world coordinates → camera and raster coordinates**. Position in volume space uses physical voxel spacing. The visualization-space origin centers on the volume and defines the placement of the analytic lights. The camera produces rays along its local negative Z direction, with positive Y up. Film raster indices are image positions, while exports can have an additional coordinate convention.
+
+Begin a misalignment investigation with the processed resolution and spacing of all attached channels. For a projection issue, inspect the camera and raster transforms, then compare the Film image with the viewport aspect/zoom and presentation. The [historical coordinate notes](./Architecture_Historical_Notes.md) retain the original diagrams and derivation.
 
 ## Render plugin lifecycle
 
-![Plugin job sequence showing a scene request, exclusive instance, scene opening, repeated frames, RGBA8 copy and cleanup.](/images/Development_Manual/current/plugin-lifecycle.svg)
+![Plugin job sequence showing a scene request, an exclusive instance, scene opening, progressive frames, RGBA8 copy and cleanup.](/images/Development_Manual/current/plugin-lifecycle.svg)
 
-*Figure 3. One job owns one plugin instance. The dynamic library stays loaded until after its instances are destroyed.*
+The shared job service validates the ABI, creates an exclusive instance, opens a scene, advances frames and copies the result. Cancellation is checked at frame boundaries. The dynamic library is released after all its instances have been destroyed. Host memory is borrowed only for a call carrying a documented size and stride. Status codes and a caller-owned error buffer carry failures across the C boundary.
 
-- The host validates the versioned C ABI, creates an instance, opens a scene and advances it through render steps. The job checks cancellation and can copy an RGBA8 result.
-- The DLL that creates an instance destroys it. C ABI calls return a status and use a caller-owned error buffer. Borrowed image views have an explicit stride and a bounded call lifetime.
-- The plugins execute in process and adapt the shared engine. The current render ABI handles scene files and frame output. Interactive camera and mask editing use the desktop scene and application interfaces.
+The render ABI covers scene opening and progressive frame output. Interactive edits to the camera, masks and other live settings go through the desktop or Renderer APIs. Native plugins run in the host process.
 
 ## Keep architecture and behavior in sync
 
-Update `Support/Docs/architecture.json` and the relevant detailed source guide when a module boundary, feature or data contract changes. The desktop Help generator embeds the reference into Crystal at build time. See [build validation](./Build_Crystal_Project.md#run-focused-regressions).
+Use the smallest relevant tests first, then verify through an actual entry point. A scene round trip exercises I/O, CPU/CUDA component tests cover numerical and storage behavior, and a native GUI capture checks presentation separately from the Film buffer.
 
-The website diagrams summarize execution and data ownership. Their editable Graphviz sources are in `documentation/diagrams/` in the website repository. The following reference retains the original coordinate, preset, volume and transfer-function material by Chunxiao Xu, PhD.
+| Change | Start with |
+| --- | --- |
+| Scene loading, file migration or asset ownership | `scene-codec`, `inforaw-format`, `volume-migration`, `volume-scene-loader` |
+| Volume representation or sampling | `volume-storage`, `volume-storage-gpu`, and the relevant `volume-reconstruction` tests |
+| Mapping and optical behavior | `datamapper`, `datamapper-gpu`, `mapping-domain`, and applicable transport/integration tests |
+| GUI session, Film or display | `gui-state-lifecycle`, `gui-film-resolution`, and native scene/presentation cases for the changed path |
+| API and plugins | `python-renderer-controls`, `plugin_contract`, `render_plugin_contract` |
+
+Update `Support/Docs/architecture.json`, the relevant detailed guide, and `Support/Docs/refactoring-module-changes.md` when an implementation changes a module boundary or contract. Run the architecture validator and rebuild the GUI Help resources. Keep build products and test fixtures in the sibling Crystal-Build workspace. [Focused regression commands](./Build_Crystal_Project.md#run-focused-regressions) · [Architecture manifest](https://github.com/ai-crystal/CrystalVis/blob/main/Support/Docs/architecture.json).
 
 ## Original technical reference
 
-This section documents the earlier implementation. Its Volume-Loader description uses legacy classes and refers to native DICOM loading. For current volume and DICOM behavior, see [Volumes and Scenes](./Volumes_and_Scenes.md).
-
-### Preset and Scene
-
-The rendering system is composed of two main classes: one belonging to the Preset layer and the other to the Scene layer. A Preset class object (with the 'Preset' suffix) can be initialized from a preset file (XML or JSON). These initialized Preset objects are then used to instantiate the corresponding Scene objects.
-
-
-
-### Coordinate System
-
-#### Coordinate System World and Camera Coordinate System
-
-The world coordinate system follows a **right-handed** convention.
-
-Initially, the coordinate system followed PBRT, and then Mitsuba. For the convenience of 3D reconstruction, we change the coordinate system. Now The camera coordinate system in Crystal is the same as OpenGL.
-
-The point cloud output will still be converted to the Colmap coordinate system.
-
-##### Raster space and Screen space
-
-In the camera coordinate system, the camera is oriented along the **negative z-axis**, with the up vector aligned with the **positive y-axis** and the right direction corresponding to the **positive x-axis**.
-
-<img src="/images/Development_Manual/Code_Structure_01.png" />
-
-- Image Coordinate System: For an image with width w and height h  (the resolution of the film), the pixel range in the image is $[0,0]$ to $[w−1,h−1]$.
-- Raster Coordinate System (for imaging film): The range of the raster coordinate system is $[0,0]$ to $[w,h]$. A pixel $[i,j]$ in the raster coordinate system corresponds to the range $[i,j]$ to $[i+1,j+1]$.
-- Screen Coordinate System: The range of the screen coordinate system is $[-w/h, -1]$ to $[w/h,1]$.
-
-<img src="/images/Development_Manual/Code_Structure_02.png" />
-
-In the image space, the vertical coordinate has lower values at the top and higher values at the bottom, which is the opposite of the camera's observation. Similarly, the horizontal coordinate is also reversed.
-Therefore, the Screen2Raster transformation performs coordinate flipping in both the vertical and horizontal directions.
-
-The screen in Crystal is the normal NDC space and the same as OpenGL. Namely, $x$, $y$ and $z$ are all in range $[-1,1]$. 
-For Screen2Raster transformation: 
-- Horizontal coordinate, Transforms the range $[w/h,−w/h]$ to $[0, w]$, where $w/h$ maps to $0$, and $-w/h$ maps to $w$.
-- Vertical coordinate, Transforms the range $[-1, 1]$ to $[h,0]$, where $−1$ maps to $h$ and $1$ maps to $0$.
-
-The near plane in NDC is $-1$, and the far plane in NDC is $+1$. The range of $z$ is also $[-1,+1]$ in Raster plane.
-
-##### Some concept in Crystal
-
-Now, the coordinate system of Crystal is the same as OpenGL.
-
-In glm::perspective function, given the aspect, distance of near and far plane ($f > n > 0$), the martix is:
-
-```text
-[ 2*n/(r-l)   0          (r+l)/(r-l)      0         ]
-[ 0           2*n/(t-b)  (t+b)/(t-b)      0         ]
-[ 0           0          -(f+n)/(f-n)  -2*f*n/(f-n) ]
-[ 0           0          -1               0         ]
-```
-where $l$ and $r$ represent the left and right boundaries of the near plane, respectively. $t$ and $b$ represent the up and bottom of the near plane, respectively.
-
-When $l = -r$ and $b = -t$：
-```text
-[ n/r   0     0             0           ]
-[ 0     n/t   0             0           ]
-[ 0     0    -(f+n)/(f-n)  -2*f*n/(f-n) ]
-[ 0     0    -1             0           ]
-```
-or using the FOV version, set $thf = \tan(0.5\cdot \text{fov}_y)$, aspect=w/h (set as ap):
-```text
-[ 1/(ap*thf)   0       0            0           ]
-[ 0          1/thf     0            0           ]
-[ 0            0     -(f+n)/(f-n)  -2*f*n/(f-n) ]
-[ 0            0      -1            0           ]
-```
-The last line has a negative sign, which means in camera coordinate system, $[-n,-f]$ is map to $[-1, 1]$. Within the visible range (perspective projection cone), $(x,y>0)$ means they still greater than $0$ in NDC. 
-
-
-
-#### Volume Coordinate System
-
-The resolution of the three axes of the volumetric data is denoted as [res.x, res.y, res.z], while the voxel dimensions along these axes in world space are represented as [vs.x, vs.y, vs.z]. The resolution and voxel dimensions are multiplied element-wise to obtain the actual size of the volumetric data, denoted as [v.x, v.y, v.z]. In the local coordinate system of the volumetric space, the coordinate range of the volumetric data is from [0, 0, 0] to [v.x, v.y, v.z]. 
-
-<img src="/images/Development_Manual/Code_Structure_03.png" />
-
-The origin of the visualization space is at the center of the volumetric data. The light sources are defined within the visualization space, including point lights, area lights, directional lights and panoramic HDR environment lights. All of these light sources are directed towards the origin of the visualization space and are used to illuminate the medical image volume data.
-
-The transformation of the volume data from volume space to world space consists of the following steps: (1) translation by [-v.x/2, -v.y/2, -v.z/2]; (2) rotation (to ensure the center of rotation is at the center of the volume's bounding box); and (3) another translation.
-
-Steps (1) and (2) are collectively referred to as the VolumeToVisSpace transformation, while the combined operations of (1), (2) and (3) are referred to as the VolumeToWorld transformation. In general, step (3) is not applied, allowing the light sources to always point towards the center of the volume data. 
-
-#### Light Coordinate System
-
-All fundamental light sources (point lights, area lights and directional lights) are defined using spherical coordinates (latitude and longitude), with the direction always pointing towards the origin of the visualization space, which corresponds to the center of the volume data.
-
-The representation of HDR panoramic environment light in the [panoramic coordinate system]:
-
-<img src="/images/Development_Manual/Code_Structure_04.png" />
-
-The following figure illustrates the initial state of the HDR panoramic environment light in the visualization space:
-
-<img src="/images/Development_Manual/Code_Structure_05.png" />
-
-In the visualization space, the panoramic environment light is typically rotated around the y-axis. The following figure shows the result after a 90-degree rotation:
-
-<img src="/images/Development_Manual/Code_Structure_06.png" />
-
-**Mitsuba .vs. Crystal**
-
-The camera coordinate system in Mitsuba differs from that used in Crystal. Specifically, they are both the right-handed, but the orientations of the x-axis and z-axis in Mitsuba are reversed compared to Crystal.
-
-**PBRT .vs. Crystal**
-
-In PBRT, the camera follows left-handed coordinate system. The screen space in PBRT keeps aspect of the output image. Namely, if w > h, the width range of screen space in PBRT is $[-w/h,w/h]$, the height range remain $[-1,1]$; if h > w, the width range is $[-1,1]$, while the height range becomes $[-h/w, h/w]$.
-
-### Volume
-
-#### Conventional Volume Data
-
-The rotate way of the volume is as follows: first, rotate along $x$ axis, and then rotate along $y$ axis. 
-
-
-#### Volume Flip and Permute
-
-The volumetric data may undergo flipping along the $x$, $y$, and $z$ axes, respectively. 
-
-Additionally, it may be permuted across the $x$-$z$, $y$-$z$, or $x$-$y$ planes, which is analogous to a specific form of rotation. For example, a volume with the original resolution [A, B, C], when permuted along the $x$-$y$ plane, will have its resolution transformed to [B, A, C].
-
-
-#### Volume-Loader
-
-In Crystal, each scene preset file includes a default volume file. Users can also drag new volume files or load data from buffers. The processing logic is as follows:
-
-- If the newly loaded volume contains only Mask1, the resolution of Mask1 must match that of the original Intensity.
-- If the newly loaded volume contains both Intensity and Mask1, their resolutions must be identical.
-- If the newly loaded volume contains only Intensity and its resolution differs from that of the original volume, the memory resources will be reallocated. If the resolution remains unchanged, the existing memory resources will be reused.
-
-The default scene preset is used to initialize the [VolumeFile-Class] in the [MedicalVolumeDataPreset-Class]. And the check function [isValid-Func] in [MedicalVolumeDataPreset-Class] will initialize the [VolumeInfoPreset-Class] object using the [VolumeFile-Class] object. The volume data is initialized using [VolumeInfoPreset-Class]. 
-
-When we load new volume file during rendering, the [.info] or [.dcm] will be used to update the [VolumeFile-Class] object. Then the [VolumeFile-Class] object is used to update the [VolumeInfoPreset-Class] object.
-
-But the original volume may be fliped or permuted. The resolution of new volume must be compared after applying the same flip/permutation as the original volume.
-
-In the [MedicalVolumeDataPreset-Class] (Preset), two sets of variables are maintained:
-- resolution_load and voxelSpacing_load: store the original values before any permutation.
-- resolution_current and voxelSpacing_current: store the permuted values after transformation.
-
-In the [VolumeInfo-Class] (Scene), only the permuted state is retained:
-- resolution: the permuted resolution.
-- voxelSpacing: the permuted voxel spacing.
-
-When a new volume is loaded, its resolution is first permuted. This permuted value is then compared directly with the resolution_current (the old permuted value) to determine subsequent processing steps.
-
-
-
-
-
-### Transfer-Function
-
-
-
-
-
-
-
-
-
-
-
-
+Chunxiao Xu's earlier notes on projection, coordinates and volume loading are preserved separately. Use the current sections above for implementation and storage contracts. [Historical notes](./Architecture_Historical_Notes.md).

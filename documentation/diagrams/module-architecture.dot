@@ -1,30 +1,45 @@
 digraph CrystalArchitecture {
-  graph [label="Crystal module architecture", labelloc=t]
+  graph [label="Crystal execution and ownership", labelloc=t, bgcolor="#f4f8fd",
+    fontname="Arial Bold", fontsize=23, fontcolor="#163b68", pad=0.25, ranksep=0.53, nodesep=0.27]
+  node [shape=box, style="rounded,filled", color="#8aabd1", fillcolor="#ffffff",
+    fontname="Arial", fontsize=13, fontcolor="#173351", margin="0.14,0.09"]
+  edge [color="#6487ae", fontcolor="#476884", fontname="Arial", fontsize=10, arrowsize=0.7]
+
   { rank=same
     gui [label="Qt desktop\nCrystalGUI"]
-    cmd [label="CLI\nCrystalCmd"]
-    python [label="Python\nPystalBinding"]
+    cli [label="Command line\nCrystalCmd"]
+    py [label="Python\nPystalBinding"]
+    request [label="Plugin request\nGUI · CLI · Python"]
   }
   { rank=same
-    codec [label="Application services\nSceneCodec / Renderer"]
-    jobs [label="Plugin jobs\nRenderJob / CrystalPlugins"]
+    io [label="Scene I/O and assets\nSceneCodec · VolumeSceneLoader"]
+    renderer [label="Application\nRenderer"]
+    plugins [label="Plugin jobs\nRenderJob · CrystalPlugins"]
   }
-  engine [label="Shared C++ / CUDA engine\nScene + Visualizer", fillcolor="#cfe5ff"]
+  engine [label="Shared C++ / CUDA scene\nScene · RendererRegistry · Visualizer", fillcolor="#d5e9ff"]
   { rank=same
-    volume [label="Volume\nGrids, sampling, acceleration"]
-    mapper [label="DataMapper\nOptical properties"]
-    foundation [label="Utility\nMath, sampling, memory"]
+    data [label="Volume + DataMapper\nGrids · sampling · optical lookup"]
+    optics [label="Material + Light + Shape\nOptics · illumination · intersections"]
+    film [label="Camera + Film\nRays · accumulation · output"]
   }
-  gui -> engine [label="interactive", minlen=2]
-  gui -> codec
-  cmd -> codec
-  python -> codec
-  cmd -> jobs
-  python -> jobs
-  gui -> jobs [style=dashed, constraint=false]
-  codec -> engine
-  jobs -> engine [label="plugin adapter"]
-  engine -> volume
-  engine -> mapper
-  engine -> foundation
+  { rank=same
+    utility [label="Utility\nMath · sampling · memory"]
+    output [label="Output and data generation\nPostprocess · DeepLearning"]
+  }
+
+  gui -> io
+  gui -> engine [label="render worker", minlen=2]
+  cli -> renderer
+  py -> renderer
+  request -> plugins
+  renderer -> io
+  renderer -> engine
+  plugins -> engine [label="built-in adapters"]
+  io -> engine [label="preset + assets"]
+  engine -> data
+  engine -> optics
+  engine -> film
+  data -> utility
+  optics -> utility
+  film -> output
 }

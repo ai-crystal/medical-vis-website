@@ -6,6 +6,8 @@
 
 import { defineNavbarConfig } from 'vuepress-theme-plume'
 
+const manual = '/medical-vis/Development_Manual'
+
 export default defineNavbarConfig([
   { text: 'Home', link: '/' },
   {
@@ -19,7 +21,7 @@ export default defineNavbarConfig([
   {
     text: 'Research',
     items: [
-      { text: 'Realistic Rendering', link: '/medical-vis/Research_Field/Realistic_Rendering.md' },
+      { text: 'Photo-Realistic Rendering', link: '/medical-vis/Research_Field/Realistic_Rendering.md' },
       { text: 'Neural Rendering', link: '/medical-vis/Research_Field/Neural_Rendering.md' },
       { text: 'Image Analysis', link: '/medical-vis/Research_Field/Image_Analysis.md' },
       { text: 'Geometry processing', link: '/medical-vis/Research_Field/Geometry_Process.md' },
@@ -34,15 +36,30 @@ export default defineNavbarConfig([
   {
     text: 'Documentation',
     items: [
-      { text: 'Overview', link: '/medical-vis/Development_Manual/Documentation.md' },
-      { text: 'Software Operation', link: '/medical-vis/Development_Manual/Software_Operation.md' },
-      { text: 'Volumes and Scenes', link: '/medical-vis/Development_Manual/Volumes_and_Scenes.md' },
-      { text: 'Transfer Function Handbook', link: '/medical-vis/Development_Manual/Transfer_Function_Handbook.md' },
-      { text: 'Transfer Functions and Segmentation', link: '/medical-vis/Development_Manual/Mapping_and_Segmentation.md' },
-      { text: '3D Gaussian Splatting', link: '/medical-vis/Development_Manual/Gaussian_Workflow.md' },
-      { text: 'Build Crystal Project', link: '/medical-vis/Development_Manual/Build_Crystal_Project.md' },
-      { text: 'Code Structure', link: '/medical-vis/Development_Manual/Code_Structure.md' },
-    ]
+      { text: 'Overview', link: `${manual}/Documentation.md` },
+      {
+        text: 'Get started',
+        items: [
+          { text: 'Quick Start and Controls', link: `${manual}/Software_Operation.md` },
+          { text: 'Volumes and Scenes', link: `${manual}/Volumes_and_Scenes.md` },
+        ],
+      },
+      {
+        text: 'Workflows',
+        items: [
+          { text: 'Transfer Function Handbook', link: `${manual}/Transfer_Function_Handbook.md` },
+          { text: 'Mapping and Segmentation', link: `${manual}/Mapping_and_Segmentation.md` },
+          { text: '3D Gaussian Splatting', link: `${manual}/Gaussian_Workflow.md` },
+        ],
+      },
+      {
+        text: 'Development',
+        items: [
+          { text: 'Architecture and Code Structure', link: `${manual}/Code_Structure.md` },
+          { text: 'Build and Test Crystal', link: `${manual}/Build_Crystal_Project.md` },
+        ],
+      },
+    ],
   },
   {
     text: 'Publications',

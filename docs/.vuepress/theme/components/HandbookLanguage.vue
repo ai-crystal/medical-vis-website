@@ -2,12 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vuepress/client'
 
-const props = defineProps<{ language: 'en' | 'zh' }>()
+const props = defineProps<{ language: 'en' | 'zh'; peerPage?: string }>()
 const bar = ref<HTMLElement>()
 const section = ref('')
 const english = computed(() => props.language === 'en')
-const otherPage = computed(() => withBase('/medical-vis/Development_Manual/Transfer_Function_Handbook'
-  + (english.value ? '_ZH.html' : '.html')) + section.value)
+const otherPage = computed(() => withBase(props.peerPage
+  ?? ('/medical-vis/Development_Manual/Transfer_Function_Handbook' + (english.value ? '_ZH.html' : '.html')))
+  + section.value)
 
 function locateSection() {
   const top = (bar.value?.getBoundingClientRect().bottom ?? 0) + 20
