@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { withBase } from 'vuepress/client'
-import DentalRenderStudy from './DentalRenderStudy.vue'
+import AnatomyShowcase from './AnatomyShowcase.vue'
 import GaussianViewer from './GaussianViewer.vue'
 import RenderComparison from './RenderComparison.vue'
 import RenderGallery from './RenderGallery.vue'
@@ -28,7 +28,7 @@ const research = [
       <GaussianViewer id="gaussian-viewer" compact />
     </section>
 
-    <DentalRenderStudy />
+    <AnatomyShowcase />
 
     <RenderGallery />
 
