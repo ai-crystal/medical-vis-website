@@ -17,6 +17,9 @@ aside: false
 </CardGrid>
 
 ## Neural Radiance Field (NeRF)
+
+Create a foreground field from a running Crystal scene and open the saved model in the desktop viewer. [Practical guide](../Development_Manual/Radiance_Fields.md) · [中文操作手册](../Development_Manual/Radiance_Fields_ZH.md).
+
 <CardGrid cols="2">
 <ArtPlayer src="/videos/Research_Field/Realistic_Rendering/RR-Dog-1.mp4" fullscreen height="400px" />
 <ArtPlayer src="/videos/Research_Field/Realistic_Rendering/RR-Manix-1.mp4" fullscreen height="400px" />

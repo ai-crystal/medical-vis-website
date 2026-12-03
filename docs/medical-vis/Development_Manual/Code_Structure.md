@@ -73,6 +73,9 @@ VPT and mesh/volume paths have their own sampling and shading requirements. The 
 
 ## Module reference
 
+CrystalCore collects native foreground hits through the shared primary observation plane. CrystalNeural owns the spatial and view-conditioned networks, support grid and checkpoint. The standalone viewer queries the model and integrates opacity for display and shadow projection. [Capture and playback](./Radiance_Fields.md).
+
+
 ### Application and interfaces
 
 #### CrystalCore
