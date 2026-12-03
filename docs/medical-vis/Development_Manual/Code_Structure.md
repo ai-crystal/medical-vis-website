@@ -18,8 +18,8 @@ The arrows show calls and data flow across the main boundaries. Desktop **Help �
 
 | Entry point | Execution route | Where the result goes |
 | --- | --- | --- |
-| Desktop rendering | `CrystalGUI` → worker and scene adapters → shared Scene and Visualizer | The worker publishes an owned frame to the viewport |
-| Headless or Python | `CrystalCmd` or `PystalBinding` → `CrystalApplication::Renderer` → shared Scene and Visualizer | The caller obtains an image, exported scene or data product |
+| Desktop rendering | `CrystalGUI` → worker / `SceneEditService` → shared Scene and Visualizer | The worker publishes an owned frame to the viewport |
+| Headless or Python | `CrystalCmd` or `PystalBinding` → `CrystalApplication::Renderer` / `SceneEditService` → shared Scene and Visualizer | The caller obtains an image, exported scene or data product |
 | Plugin job | Desktop plugin workspace, CLI or Python → `RenderJob` → `CrystalPlugins` host and adapter → shared engine for built-in plugins | Each job copies its result through the render ABI |
 | Offline data preparation | `Support/PyScripts` and native Volume/Preprocess services | An INFORAW asset, mesh or derived label volume that a later scene can open |
 
@@ -29,15 +29,16 @@ Scene families and renderer IDs are separate settings. `Scene_crystal` assembles
 
 ![Frame workflow from scene configuration and volume preparation through a device view, renderer, Film and output.](/images/Development_Manual/current/frame-lifecycle.svg)
 
-1. **Decode a scene or construct a session.** `SceneCodec` reads the XML or JSON scene when the build includes SceneIO. GUI, CLI and Python also expose ways to initialize a session from resources. `ScenePreset` retains editable declarations such as camera, intensity window, rendering mode and the mapping document.
+1. **Decode a scene or construct a session.** `SceneCodec` reads the XML or JSON scene when the build includes SceneIO. GUI, CLI and Python also expose ways to initialize a session from resources. `ScenePreset` retains editable declarations such as camera, intensity window, rendering mode and the mapping document. Its separate `VolumeDatasetSession` holds resolved volume metadata, active state and statistics.
 2. **Resolve the resources.** `VolumeSceneLoader` resolves volume paths and builds the plan for the shared grid. The scene prepares volume textures, acceleration, lights, geometry, Film, and compiled optical lookups for the requested renderer. Asset resolution follows the owning scene or the Demo resource root.
-3. **Publish changes at a safe point.** The GUI queues requests for its render worker. The synchronous Renderer API applies edits between calls. For compiled mappings and dataset replacement, a validated candidate becomes active only after preparation succeeds. Host owners keep resources alive while CPU readers or CUDA kernels use their views.
+3. **Publish changes at a safe point.** The GUI queues requests for its render worker. The synchronous Renderer API applies edits between calls. Camera and renderer/mapping changes share `SceneEditService` validation. Film, scatter slots and the compiled mapping are prepared as one renderer candidate; failed preparation retains the previous active configuration, Film and mapping revision. Dataset replacement likewise publishes only after preparation succeeds. Host owners keep resources alive while CPU readers or CUDA kernels use their views.
 4. **Trace and accumulate.** Camera builds rays, Visualizer traverses volume or mesh data, DataMapper provides the optical sample, and the integrator evaluates lighting and updates Film. When camera, lights, mapping or volume changes the rendered result, the corresponding requests invalidate accumulation. Acceleration structures have their own revision checks.
 5. **Read back or present.** Film holds accumulated channels, dimensions and sample count. Output adapters use these to return arrays, export images or deliver completed frames. The Qt worker publishes an owned `QImage`. The OpenGL widget uploads that image and presents it independently of the CUDA renderer.
 
 | State | Owner | Common boundary error |
 | --- | --- | --- |
 | Scene document and editable settings | `ScenePreset` and scene codecs | Changing how an asset is resolved when the program starts in another directory |
+| Resolved volume metadata, active load state and statistics | `ScenePreset::volumeSession` | Serializing runtime statistics as user configuration, or changing active geometry while only preparing a candidate |
 | Host allocations, texture handles and Film | Scene and its resource-owning subsystems | Releasing resources while a render or consumer still uses them |
 | CUDA launch data | Non-owning device views assembled from the active scene | Copying a host-only RAII owner into a CUDA view |
 | Published GUI frame | Rendering worker and display widget | Borrowing Film memory that can be reallocated on resize |
@@ -80,7 +81,7 @@ CrystalCore collects native foreground hits through the shared primary observati
 
 #### CrystalCore
 
-`Renderer` owns a synchronous rendering session. Its public entry points cover scene loading, camera and lights, volume controls, mapping, frame accumulation and result access. `SceneCodec` and its geometry and mapping adapters translate between XML/JSON and presets. `VolumeSceneLoader`, `SceneStore` and `VolumeMigrationService` own loading coordination, scene publication and managed-asset cleanup. `RenderJob` manages plugin execution. Application, volume, scene-I/O and job targets have separate dependency boundaries. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalCore).
+`Renderer` owns a synchronous rendering session. It shares camera and renderer/mapping edit validation and publication with the GUI through `SceneEditService`; scheduling and notifications stay with their entry points. Its public entry points cover scene loading, camera and lights, volume controls, mapping, frame accumulation and result access. `SceneCodec` and its geometry and mapping adapters translate between XML/JSON and presets. `VolumeSceneLoader`, `SceneStore` and `VolumeMigrationService` own loading coordination, scene publication and managed-asset cleanup. `RenderJob` manages plugin execution. Application, volume, scene-I/O and job targets have separate dependency boundaries. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalCore).
 
 #### CrystalGUI
 
@@ -88,7 +89,7 @@ Qt Widgets owns the launcher, workspaces, viewport and tool dialogs. Parameter e
 
 #### CrystalCmd
 
-The CLI enumerates the registered renderers, opens scenes, runs built-in or plugin rendering and invokes regression commands. Build options determine whether XML/JSON SceneIO and plugin adapters are available. The CLI delegates rendering to shared application services and has no Qt Widgets dependency. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalCmd) · [Headless examples](./Build_Crystal_Project.md#run-without-the-gui).
+The CLI enumerates registered renderers, opens scenes and runs built-in or plugin rendering. No arguments or `--help` prints usage; unknown commands return exit code 2. Development contracts run in the separate `CrystalCommandContractTests` target, not the product executable. Build options determine whether XML/JSON SceneIO and plugin adapters are available. The CLI delegates rendering to shared application services and has no Qt Widgets dependency. [Source](https://github.com/ai-crystal/CrystalVis/tree/main/src/CrystalCmd) · [Headless examples](./Build_Crystal_Project.md#run-without-the-gui).
 
 #### PystalBinding and pycrystal
 
@@ -175,6 +176,26 @@ Begin a misalignment investigation with the processed resolution and spacing of 
 The shared job service validates the ABI, creates an exclusive instance, opens a scene, advances frames and copies the result. Cancellation is checked at frame boundaries. The dynamic library is released after all its instances have been destroyed. Host memory is borrowed only for a call carrying a documented size and stride. Status codes and a caller-owned error buffer carry failures across the C boundary.
 
 The render ABI covers scene opening and progressive frame output. Interactive edits to the camera, masks and other live settings go through the desktop or Renderer APIs. Native plugins run in the host process.
+
+## Session, ownership and publication contracts
+
+Rendering notifications belong to a scene identity. Opening a different scene clears dirty flags, queued requests and edit overlays. Restarting the worker for the same scene retains edit recovery state. A delayed old-window teardown cannot clear a newer scene. Floating range controls preserve fractional values through their getters and interaction helpers.
+
+Volume storage, histogram and acceleration owners explicitly prohibit copying. Device views remain copyable borrowed values; replacing data still prepares candidates and swaps only at a safe commit point. Do not put an owning host object into a device snapshot.
+
+`RendererCatalog.inc` is the common source for stable renderer values, names, IDs, availability and observation capabilities. The native registry, Python enum, plugin publication targets and engine Help read it. Unimplemented IDs remain recognizable for compatibility, but only the seven available renderers are published as plugins. Upgrade deployment archives identifiable retired bundled modules under `Crystal-Build/Build/retired-renderers`.
+
+渲染通知按场景身份隔离：切换场景清理旧请求，同场景重启保留编辑恢复状态。资源 owner 禁止浅拷贝，CUDA view 保留借用和可复制语义。渲染器清单统一 C++、Python、插件发布与帮助中的能力说明；未实现 ID 保留兼容性，但不作为可用插件分发。正式 CLI 的帮助和错误退出码独立于开发测试入口。
+
+## Configuration, runtime views and shared rendering steps
+
+`MedicalVolumeDataPreset` is persistent configuration: source declarations, target scalar formats, dimensions, orientation and processing choices. `VolumeDatasetSession` contains resolved inputs, active geometry, pending changes and statistics. Low-level loaders accept both explicitly, and preparing new metadata does not erase the active geometry. Scene XML/JSON keeps its existing field names and does not serialize runtime histogram ownership. [Volume loading and replacement](./Volumes_and_Scenes.md#source-grid-and-processed-grid).
+
+`FilmTypes.h`, `FilmView.h` and `SceneKernelState.h` expose borrowed kernel data separately from the main host owners. Film conversion accepts only a film view and exposure. `PrimaryRayPrelude.h` shares the legacy RC/ISO main-ray sequence and the NPR/VMPT separate-background sequence through an explicit policy, preserving light intersection, clipping and random-number consumption. NS, MPT and SVPT retain their different transport sequences. Some transitive headers still contain host adapters; this does not claim a fully owner-free include graph or a rendering speedup.
+
+Algorithm translation units are registered in `Support/CMake/AlgorithmSources.cmake`; configuration rejects unregistered additions. Public include paths expose required interfaces while optional dependency paths stay private. The main algorithm target remains one library. [Build and test matrix](./Build_Crystal_Project.md).
+
+体数据声明与运行会话分开：配置保留源、目标类型及处理参数，VolumeDatasetSession 保存解析结果、活动几何、待提交状态和统计。相机与渲染器/映射编辑共用 SceneEditService；候选 Film、散射存储和映射准备成功后一起发布。借用内核视图与主要主机 owner 分开，共享主射线步骤保留各路径的随机数和光线顺序，未改变算法或声称性能提升。
 
 ## Keep architecture and behavior in sync
 

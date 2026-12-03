@@ -122,6 +122,21 @@ cmake --build $build --config Release --target CrystalGUI
 | Windows reports a locked EXE | Save work and close the running instance from the Release folder. |
 | `pycrystal_core` is missing or cannot load | Check the interpreter ABI, x64 architecture, and runtime DLLs adjacent to the extension. |
 
+## Build configurations and one verification entry point
+
+Scene-codec, snapshot, observation-model and volume-loader contracts follow the `CrystalSceneIO` target; they remain available with the GUI disabled. Qt Core/Xml is still required for that adapter. The plugin SDK-only configuration returns before CUDA and Qt discovery. CPU rendering in the complete engine still uses the CUDA-capable build toolchain.
+
+After building the selected configuration, the shared verification script runs native CTest, the GS3D Python suite, both Node UI suites, or all of them without installing dependencies:
+
+```powershell
+python -B Support/PyScripts/verify_project.py --build-dir $build --suite native
+python -B Support/PyScripts/verify_project.py --build-dir $build --suite gs3d --gs3d-python '<training-python.exe>'
+```
+
+`--regex` narrows the native CTest names. Test fixtures remain under the selected build tree. Use `BUILD_TESTING=OFF` for a product configuration without the development command executable. Keep separate build directories for SDK-only, headless SceneIO and desktop configurations; point each auxiliary configuration at its own runtime output root under `Crystal-Build`.
+
+SceneIO 契约测试按实际目标注册，不再依赖 GUI 开关；SDK-only 在 CUDA/Qt 检测前返回。统一验证入口分别运行原生、GS3D Python 和两组 Node 测试，不自动安装依赖，所有夹具保留在构建目录。完整引擎的 CPU 渲染路径仍需要 CUDA 构建工具链。
+
 ## Earlier Visual Studio workflow
 
 The original guide by Chunxiao Xu, PhD used a graphical CMake workflow. Its sequence was to enable the Python bindings, set the interpreter before configuring, and compile the `pycrystal_core` project. These screenshots preserve that workflow for readers using the earlier project setup. Among those builds, a CPython 3.9 build could produce `pycrystal_core.cp39-win_amd64.pyd`, which was placed in the old `Crystal/Scripts/pycrystal/pystal/win` or `linux` package path.

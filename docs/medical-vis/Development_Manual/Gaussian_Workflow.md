@@ -47,3 +47,11 @@ The PLY input must describe Gaussians, with positions, scales, rotations, opacit
 4. Inspect the separate `*_compact.ply` and `*_compact.postprocess.json`. Compare the original and compact models at the same held-out viewpoints, render settings and output resolution. Record the point-count change and any visible loss, especially in thin structures and partial transparency.
 
 Optional paired evaluation can report image metrics when a compatible manifest and CUDA are available. A smaller model can have different appearance, so use the same observations and camera poses before selecting it for a website sample.
+
+## Stop the local studio and inspect earlier jobs
+
+Use **Cancel** to stop the current training job, or press **Ctrl+C** in the launcher to close the service. Closing the service rejects new jobs, stops the training process tree and waits for log collection. On Windows, a Job Object also covers child processes whose parent has already exited. An environment installation that you have already approved is allowed to finish validation and saving; shutdown does not forcibly terminate pip. Closing only the browser tab leaves the local service running. Forced process termination and power loss cannot guarantee orderly completion.
+
+The studio retains the last 500 log lines per job in memory, with a per-line display limit, and keeps at most 32 job objects by default. Complete logs remain on disk. Completed-job metadata is archived, so earlier status and existing result-download links can be resolved after in-memory eviction or service restart. Progress polling reads appended JSONL records or a cached latest JSON state instead of repeatedly loading the full history.
+
+使用 **Cancel** 取消当前训练，或在启动终端按 **Ctrl+C** 关闭服务。服务会停止接收任务、回收训练进程树并等待日志收尾；已经批准的环境安装等待验证和配置保存完成，不强杀 pip。仅关闭浏览器标签不会停止服务。界面内存保留每任务末 500 行日志，默认最多 32 个任务对象；完整日志和终态记录保存在磁盘，旧产物下载可在淘汰或重启后继续解析。强制终止进程或断电不保证有序收尾。

@@ -1,0 +1,38 @@
+digraph CrystalArchitecture {
+  graph [rankdir=TB,bgcolor="#f4f8fd",pad="0.3",nodesep="0.3",ranksep="0.55",fontname="Arial",fontsize=22,label="Crystal execution and ownership",labelloc=t];
+  node [shape=box,style="rounded,filled",fillcolor="white",color="#8aabd1",fontcolor="#173351",fontname="Arial",fontsize=13,margin="0.16,0.11"];
+  edge [color="#6487ae",fontcolor="#476884",fontname="Arial",fontsize=10,arrowsize=0.7];
+  gui [label="Qt desktop\nCrystalGUI"];
+  cli [label="Command line\nCrystalCmd"];
+  py [label="Python\nPystalBinding"];
+  request [label="Plugin request\nGUI / CLI / Python"];
+  renderer [label="Application\nRenderer"];
+  edit [label="Shared edit validation / commit\nSceneEditService",fillcolor="#e4f1ff"];
+  io [label="Scene I/O and assets\nSceneCodec / VolumeSceneLoader"];
+  plugins [label="Plugin jobs\nRenderJob / CrystalPlugins"];
+  engine [label="Shared C++ / CUDA scene\nScene / RendererRegistry / Visualizer",fillcolor="#d5e9ff"];
+  config [label="Persistent configuration\nScenePreset / MedicalVolumeDataPreset"];
+  session [label="Volume runtime session\nResolved inputs / active state / statistics"];
+  owners [label="Host resource owners\nVolume / MappingStorage / Film"];
+  views [label="Borrowed CPU / CUDA views\nSceneKernelState / FilmView / MappingView",fillcolor="#e4f1ff"];
+  {rank=same;gui;cli;py;request}
+  {rank=same;renderer;io;plugins}
+  {rank=same;config;session;owners}
+  gui -> io;
+  gui -> engine [label="render worker"];
+  gui -> edit [label="camera / mapping"];
+  cli -> renderer;
+  py -> renderer;
+  renderer -> io;
+  renderer -> edit;
+  renderer -> engine [label="render"];
+  edit -> engine [label="prepared commit"];
+  request -> plugins;
+  plugins -> engine;
+  io -> config;
+  io -> session;
+  engine -> config [label="reads"];
+  engine -> session;
+  engine -> owners;
+  owners -> views [label="borrowed projection"];
+}

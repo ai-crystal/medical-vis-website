@@ -66,6 +66,10 @@ python -B $prepare "D:/VolumeProjects/source-series" `
 - **ProcessedGrid** is the runtime layout after **resize → permute → flip**. In-memory mask replacement follows the active processed grid. Disk masks use the source grid.
 - `DataDim.VoxelSpacing` in the scene has precedence over file metadata. **Spacing scale** is applied once, optional spacing recalculation compensates for resize, then axis permutation reorders spacing. Flips change direction and keep the spacing magnitude.
 
+The saved `MedicalVolumeDataPreset` holds source declarations and target formats. Resolved metadata, active geometry, pending changes and statistics live in a separate `VolumeDatasetSession`. Preparing a replacement leaves the currently loaded geometry and statistics available until the candidate succeeds. A failed load retains the active data; a successful commit publishes the new geometry, statistics and load token together. Runtime histograms and caches are not scene-document fields.
+
+场景配置保存数据源、目标类型和处理参数，解析结果与活动状态保存在独立会话中。准备替换数据不会提前清空当前几何和统计；读取失败保留原活动数据，成功后一起发布新几何、统计与加载代次。运行时直方图和缓存不写入场景文档。
+
 ## Example 2. Set spacing and apply a manual window
 
 1. Open **Volume Settings → Scene volume settings**. Enter **Voxel spacing X/Y/Z** for the original axes. For `0.2,0.2,0.4` with a spacing scale of `1` and no orientation or resizing, expect `Active voxel spacing: 0.2,0.2,0.4`.
