@@ -16,6 +16,12 @@ aside: true
 
 下载模型（每份 675,141 字节） · [SVPT jade](/downloads/radiance-fields/jade.crnf) · [RC Manix](/downloads/radiance-fields/manix-rc.crnf) · [NS Manix](/downloads/radiance-fields/manix-ns.crnf)
 
+## 在未参与训练的机位对照医学影像 <span id="field-medical-comparison" class="handbook-anchor" data-handbook-peer="field-medical-comparison"></span>
+
+[![四组医学影像对照。左上为牙列与牙槽骨，右上为头颈与肩带骨骼，左下为脑 MRI 与病灶分区，右下为脑血管中央分叉。每组左侧为原生体渲染，右侧为神经辐射场。](/images/Development_Manual/radiance-fields/medical-comparison.jpg)](/images/Development_Manual/radiance-fields/medical-comparison.jpg)
+
+每组左图为原生体渲染，右图为神经辐射场。两图使用同一未参与训练的机位、相同的曝光和裁框。放大可对照门齿间隙、MRI 黄色区域周围的红色细边，以及血管分叉间的空隙。[查看原图（1200 × 782）](/images/Development_Manual/radiance-fields/medical-comparison.jpg)。
+
 ## 边渲染边制作 <span id="field-capture" class="handbook-anchor" data-handbook-peer="field-capture"></span>
 
 1. 使用启用了 `CRYSTAL_ENABLE_NEURAL_RENDERING=ON` 的版本，打开内置 **RC / Manix-EA**。先让整个头部进入画面，调好转换函数和灯光。观察空气和组织的分界：如果低强度区也完全不透明，模型会学进扫描盒的轮廓。

@@ -16,6 +16,12 @@ This jade bunny came from the native SVPT scene. Open its saved field to try the
 
 Download a field (675,141 bytes each) · [SVPT jade](/downloads/radiance-fields/jade.crnf) · [RC Manix](/downloads/radiance-fields/manix-rc.crnf) · [NS Manix](/downloads/radiance-fields/manix-ns.crnf)
 
+## Medical volumes from held-out views <span id="field-medical-comparison" class="handbook-anchor" data-handbook-peer="field-medical-comparison"></span>
+
+[![From top left to bottom right, the pairs show teeth and alveolar bone, the skull and cervical spine, a brain MRI with colored lesion regions, and cerebral vessel branches. Each pair shows the native render on the left and the neural field on the right.](/images/Development_Manual/radiance-fields/medical-comparison.jpg)](/images/Development_Manual/radiance-fields/medical-comparison.jpg)
+
+The native volume render is on the left and the neural radiance field on the right. Both use a camera position held out from training, with the same exposure and crop for both images. Compare the gaps between the teeth, the red rim around the yellow MRI region, and the opening between the vessel branches. [View full size (1200 × 782)](/images/Development_Manual/radiance-fields/medical-comparison.jpg).
+
 ## Capture a model while rendering <span id="field-capture" class="handbook-anchor" data-handbook-peer="field-capture"></span>
 
 1. Open the bundled **RC / Manix-EA** scene in a build with `CRYSTAL_ENABLE_NEURAL_RENDERING=ON`. Frame the whole head, then set the transfer function and lighting to the appearance you want to keep. Look for a clear air–tissue boundary. An opaque low-intensity band will teach the field the outline of the scan box.

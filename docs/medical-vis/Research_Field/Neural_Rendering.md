@@ -25,6 +25,12 @@ Create a foreground field from a running Crystal scene and open the saved model 
 <ArtPlayer src="/videos/Research_Field/Realistic_Rendering/RR-Manix-1.mp4" fullscreen height="400px" />
 </CardGrid>
 
+### Medical CT and MRI <span id="field-medical-comparison"></span>
+
+[![From top left to bottom right, the pairs show teeth and alveolar bone, the skull and cervical spine, a brain MRI with colored lesion regions, and cerebral vessel branches. Each pair shows the native render on the left and the neural field on the right.](/images/Development_Manual/radiance-fields/medical-comparison.jpg)](/images/Development_Manual/radiance-fields/medical-comparison.jpg)
+
+The native volume render is on the left and the neural radiance field on the right. Both use a camera position held out from training, with the same exposure and crop for both images. Compare the gaps between the teeth, the red rim around the yellow MRI region, and the opening between the vessel branches. [View full size (1200 × 782)](/images/Development_Manual/radiance-fields/medical-comparison.jpg).
+
 ## Neural 3D Reconstruction (3DGS/NeRF)
 <img src="/images/Research_Field/Neural_Rendering_01.png" />
 <img src="/images/Research_Field/Neural_Rendering_02.png" />
