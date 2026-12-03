@@ -1,45 +1,38 @@
 digraph CrystalArchitecture {
-  graph [label="Crystal execution and ownership", labelloc=t, bgcolor="#f4f8fd",
-    fontname="Arial Bold", fontsize=23, fontcolor="#163b68", pad=0.25, ranksep=0.53, nodesep=0.27]
-  node [shape=box, style="rounded,filled", color="#8aabd1", fillcolor="#ffffff",
-    fontname="Arial", fontsize=13, fontcolor="#173351", margin="0.14,0.09"]
-  edge [color="#6487ae", fontcolor="#476884", fontname="Arial", fontsize=10, arrowsize=0.7]
-
-  { rank=same
-    gui [label="Qt desktop\nCrystalGUI"]
-    cli [label="Command line\nCrystalCmd"]
-    py [label="Python\nPystalBinding"]
-    request [label="Plugin request\nGUI · CLI · Python"]
-  }
-  { rank=same
-    io [label="Scene I/O and assets\nSceneCodec · VolumeSceneLoader"]
-    renderer [label="Application\nRenderer"]
-    plugins [label="Plugin jobs\nRenderJob · CrystalPlugins"]
-  }
-  engine [label="Shared C++ / CUDA scene\nScene · RendererRegistry · Visualizer", fillcolor="#d5e9ff"]
-  { rank=same
-    data [label="Volume + DataMapper\nGrids · sampling · optical lookup"]
-    optics [label="Material + Light + Shape\nOptics · illumination · intersections"]
-    film [label="Camera + Film\nRays · accumulation · output"]
-  }
-  { rank=same
-    utility [label="Utility\nMath · sampling · memory"]
-    output [label="Output and data generation\nPostprocess · DeepLearning"]
-  }
-
-  gui -> io
-  gui -> engine [label="render worker", minlen=2]
-  cli -> renderer
-  py -> renderer
-  request -> plugins
-  renderer -> io
-  renderer -> engine
-  plugins -> engine [label="built-in adapters"]
-  io -> engine [label="preset + assets"]
-  engine -> data
-  engine -> optics
-  engine -> film
-  data -> utility
-  optics -> utility
-  film -> output
+  graph [rankdir=TB,bgcolor="#f4f8fd",pad="0.3",nodesep="0.3",ranksep="0.55",fontname="Arial",fontsize=22,label="Crystal execution and ownership",labelloc=t];
+  node [shape=box,style="rounded,filled",fillcolor="white",color="#8aabd1",fontcolor="#173351",fontname="Arial",fontsize=13,margin="0.16,0.11"];
+  edge [color="#6487ae",fontcolor="#476884",fontname="Arial",fontsize=10,arrowsize=0.7];
+  gui [label="Qt desktop\nCrystalGUI"];
+  cli [label="Command line\nCrystalCmd"];
+  py [label="Python\nPystalBinding"];
+  request [label="Plugin request\nGUI / CLI / Python"];
+  renderer [label="Application\nRenderer"];
+  edit [label="Shared edit validation / commit\nSceneEditService",fillcolor="#e4f1ff"];
+  io [label="Scene I/O and assets\nSceneCodec / VolumeSceneLoader"];
+  plugins [label="Plugin jobs\nRenderJob / CrystalPlugins"];
+  engine [label="Shared C++ / CUDA scene\nScene / RendererRegistry / Visualizer",fillcolor="#d5e9ff"];
+  config [label="Persistent configuration\nScenePreset / MedicalVolumeDataPreset"];
+  session [label="Volume runtime session\nResolved inputs / active state / statistics"];
+  owners [label="Host resource owners\nVolume / MappingStorage / Film"];
+  views [label="Borrowed CPU / CUDA views\nSceneKernelState / FilmView / MappingView",fillcolor="#e4f1ff"];
+  {rank=same;gui;cli;py;request}
+  {rank=same;renderer;io;plugins}
+  {rank=same;config;session;owners}
+  gui -> io;
+  gui -> engine [label="render worker"];
+  gui -> edit [label="camera / mapping"];
+  cli -> renderer;
+  py -> renderer;
+  renderer -> io;
+  renderer -> edit;
+  renderer -> engine [label="render"];
+  edit -> engine [label="prepared commit"];
+  request -> plugins;
+  plugins -> engine;
+  io -> config;
+  io -> session;
+  engine -> config [label="reads"];
+  engine -> session;
+  engine -> owners;
+  owners -> views [label="borrowed projection"];
 }
