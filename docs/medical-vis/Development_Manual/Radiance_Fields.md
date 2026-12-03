@@ -1,7 +1,7 @@
 ---
 title: Foreground Neural Radiance Fields
 lang: en-US
-description: Capture a foreground radiance field while rendering and inspect it under a different light.
+description: Capture a foreground radiance field, refine it against native medical renders and check detail from unseen views.
 navbar: true
 aside: true
 ---
@@ -27,6 +27,45 @@ Download a field (675,141 bytes each) · [SVPT jade](/downloads/radiance-fields/
 ![The live SVPT insect-amber session has recorded 1,883 foreground observations.](/images/Development_Manual/radiance-fields/capture-en.png)
 
 The live SVPT insect-amber session has recorded 1,883 foreground observations.
+
+## Refine a medical scene in the local web workbench <span id="field-workbench" class="handbook-anchor" data-handbook-peer="field-workbench"></span>
+
+Use the native renderer to define the appearance first. In the brain MRI example, a registered mask colors three regions on a cut through the scan. Before training, orbit the native scene until you can see the yellow core, its thin red rim and the adjacent cyan branches. Save the scene with this cut, mask, transfer function, exposure and lighting. The training target is the appearance you see from each angle.
+
+1. On the Windows machine with the scene and a CUDA-enabled Crystal build, run `Support/GS3D/Start_CrystalGS_GUI.bat` from the Crystal checkout. Leave its console open. Choose **Neural radiance field** in the browser. You can also enter `http://127.0.0.1:8765/?workflow=radiance` after the service starts. If using another Release build, set the `CRYSTAL_CMD` environment variable to its absolute `CrystalCmd.exe` path before starting. This workflow uses your local GPU.
+2. Browse to the saved XML or JSON and an existing output folder outside the bundled examples. Leave **Continue from a model** empty for a new capture. This creates a seed by orbiting the native scene automatically. Alternatively, select a `.crnf` you saved with **Learn while rendering**. That seed contains the regions captured by your own camera movements. Check its back and cut surfaces before reusing it. The XML must describe the same object coordinates, visible tissues, transfer function, lights and exposure. The file header alone cannot establish that match.
+3. Choose **Preview** to check the framing and paths, or **Medical** to start fitting anatomical detail. The controls below describe the final pass. In a fresh Medical or Fine detail run with a final edge above 160 pixels, the workbench first fits a 160-pixel capture, then repeats at the selected resolution. Supplying a seed runs the selected final pass directly.
+
+| Preset | Views | Square edge | Native samples per pixel | Optimizer steps |
+| --- | ---: | ---: | ---: | ---: |
+| Preview | 16 | 96 px | 4 | 800 |
+| Medical | 90 | 320 px | 48 | 19,200 |
+| Fine detail | 128 | 384 px | 96 | 24,000 |
+
+4. Click **Train radiance field**. During capture, each native pixel supplies an object-space ray, its foreground color in linear light and its coverage. During refinement, Crystal composites the field along these rays and adjusts color and opacity to match the native pixels. Watch the current pass and stage in the monitor. Capture counts native samples and refinement counts optimizer steps. Check the native log when a stage stops with an error.
+5. Choose **Download model** or open `refined.crnf` in the newly created job folder. Drop it onto the Crystal home window. Start at 0 EV with relighting off. View the MRI from the opposite side and at an oblique angle. If a visible red border has become a broad orange band, increase capture resolution or add views that expose it. If highlights change randomly in the native renders, increase native samples per pixel first. A region that is completely absent from the seed's occupied cells needs a fresh seed with better coverage.
+6. For a further pass, choose **Use as starting model** and change one setting. This starts a new job with the saved weights and a new capture. `training.json` records the scene, seed and pass settings. A completed run also has `result.json`; a fresh run retains `seed.crnf` once seed capture finishes. After cancelling or restarting the service, select a completed checkpoint to continue in a new job.
+
+### Reproduce the brain MRI study <span id="field-medical-study" class="handbook-anchor" data-handbook-peer="field-medical-study"></span>
+
+The measured study used a custom three-stage recipe. To reproduce it with the local medical example pack, run the following in PowerShell from the pack directory, replacing both paths with your own.
+
+```powershell
+python Tools/reproduce.py BraTS-MRI/recipe.json --release D:/Crystal/Release --output D:/Cases/BraTS-run-01
+```
+
+The script requires a fresh output directory. It captures a seed from 384 views at 192 px, with 18 steps per view and 2,200 final seed steps. It then refines on 56 views at 160 px and 8 SPP for 6,500 steps, followed by 90 views at 320 px and 8 SPP for 14,000 steps. Each pass starts from the preceding checkpoint. The script writes `final.crnf`. The workbench Medical preset above has its own default sampling budget.
+
+For a visual check, render a fresh pair of native reference views with the same camera, display exposure and relighting settings as the field. In this study the two reserved yaw/elevation pairs were 19.25°/7.75° and −161.5°/2.25°. Each native foreground reference used 384 × 384 pixels and 128 SPP. The following measurements use the packaged model and the unrefined seed.
+
+| Measurement | Seed, view 1 / view 2 | Final field, view 1 / view 2 |
+| --- | ---: | ---: |
+| Foreground display RGB mean absolute error (0–1) | 0.060 / 0.064 | 0.014 / 0.013 |
+| Silhouette intersection over union | 0.972 / 0.970 | 0.993 / 0.992 |
+| Colored-region intersection over union | 0.702 / 0.649 | 0.941 / 0.937 |
+| Thin red region intersection over union | 0.085 / 0.000 | 0.824 / 0.561 |
+
+The seed captured the outer contour while its colors spread across neighboring labels. After refinement, the yellow core and cyan branches separated in both views. The thin red rim was still smoother at the second angle. RGB error compares premultiplied display colors inside the native foreground. Silhouette IoU uses a 0.5 coverage threshold. Colored-region IoU compares warm and cyan pixels classified by the same display-color thresholds in both images. These values measure reproduction of the rendered overlays. To inspect the original segmentation, open its mask in the source scene.
 
 ## Inspect geometry, lighting and shadows <span id="field-viewer" class="handbook-anchor" data-handbook-peer="field-viewer"></span>
 
