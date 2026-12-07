@@ -8,6 +8,7 @@ import CrystalTeam from './theme/components/CrystalTeam.vue'
 import DatasetCatalog from './theme/components/DatasetCatalog.vue'
 import DatasetResources from './theme/components/DatasetResources.vue'
 import ProfileHeader from './theme/components/ProfileHeader.vue'
+import ChunxiaoDemoVideos from './theme/components/ChunxiaoDemoVideos.vue'
 import GaussianViewer from './theme/components/GaussianViewer.vue'
 import { useRenderingGuideRedirect } from './theme/data/renderingGuideRedirect'
 import './theme/styles/custom.css'
@@ -24,6 +25,7 @@ export default defineClientConfig({
     app.component('DatasetCatalog', DatasetCatalog)
     app.component('DatasetResources', DatasetResources)
     app.component('ProfileHeader', ProfileHeader)
+    app.component('ChunxiaoDemoVideos', ChunxiaoDemoVideos)
     app.component('GaussianViewer', GaussianViewer)
   },
 })

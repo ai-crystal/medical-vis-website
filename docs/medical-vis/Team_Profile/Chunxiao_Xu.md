@@ -52,12 +52,7 @@ aside: false
 ---
 <br>
 
-- [真实感体绘制 1](/videos/Team_Profile/CHUNXIAO_XU/Photorealistic-1.mp4)
-- [真实感体绘制 2](/videos/Team_Profile/CHUNXIAO_XU/Photorealistic-2.mp4)
-- [真实感体绘制 3](/videos/Team_Profile/CHUNXIAO_XU/Photorealistic-3.mp4)
-- [三维高斯泼溅 1](/videos/Team_Profile/CHUNXIAO_XU/3DGS-1b.mp4)
-- [三维高斯泼溅 2](/videos/Team_Profile/CHUNXIAO_XU/3DGS-1c.mp4)
-- [三维高斯泼溅 3](/videos/Team_Profile/CHUNXIAO_XU/3DGS-1d.mp4)
+<ChunxiaoDemoVideos language="zh" />
 
 <br>
 

@@ -53,12 +53,7 @@ In addition to focusing on personal research, I also emphasize the knowledge sha
 ---
 <br>
 
-- [Volume rendering 1](/videos/Team_Profile/CHUNXIAO_XU/Photorealistic-1.mp4)
-- [Volume rendering 2](/videos/Team_Profile/CHUNXIAO_XU/Photorealistic-2.mp4)
-- [Volume rendering 3](/videos/Team_Profile/CHUNXIAO_XU/Photorealistic-3.mp4)
-- [3D Gaussian splatting 1](/videos/Team_Profile/CHUNXIAO_XU/3DGS-1b.mp4)
-- [3D Gaussian splatting 2](/videos/Team_Profile/CHUNXIAO_XU/3DGS-1c.mp4)
-- [3D Gaussian splatting 3](/videos/Team_Profile/CHUNXIAO_XU/3DGS-1d.mp4)
+<ChunxiaoDemoVideos language="en" />
 
 <br>
 
