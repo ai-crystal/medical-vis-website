@@ -18,20 +18,26 @@ aside: false
 他的研究兴趣涵盖真实感渲染、人工智能、神经渲染、逆渲染和三维可视化等领域。个人项目 <a href="https://medical-vis.com/" target="_blank">Crystal</a> 汇集了他在技术领域的精华，旨在打造先进且时尚的医学可视化引擎。目前已初具规模，开源敬请期待！  
 </p>  
 <p>  
-除了科研，他也重视技术体系建设与知识分享。在其个人技术博客 <a href="https://dezeming.top" target="_blank">dezeming.top</a> 上，已发表数百篇关于原理与算法实现的文章，受到广泛好评。  
+除了科研，他也重视技术体系建设与知识分享。在其个人技术博客 <a href="https://dezeming.medical-vis.com/" target="_blank">Dezeming Family</a> 上，已发表数百篇关于原理与算法实现的文章，受到广泛好评。
 </p>
 
 <br>
 
-<CardGrid>
+<CardGrid :cols="{ lg: 3 }">
   <Card title="项目网站" icon="line-md:text-box-to-text-box-multiple-transition">
     <a href="https://medical-vis.com/" title="Dezeming-Medical Visualization">
       Dezeming-Medical Visualization
     </a>
   </Card>
 
+  <Card title="系列书学习网站" icon="line-md:text-box-to-text-box-multiple-transition">
+    <a href="https://ai-crystal.github.io/Crystal-Books/index.html">
+      Crystal Books
+    </a>
+  </Card>
+
   <Card title="技术分享" icon="line-md:text-box-to-text-box-multiple-transition">
-    <a href="https://dezeming.top/" title="Dezeming Family">
+    <a href="https://dezeming.medical-vis.com/" title="Dezeming Family">
       Dezeming Family-Everything is worth researching
     </a>
   </Card>

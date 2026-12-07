@@ -19,20 +19,26 @@ In 2019, I obtained a Bachelor’s degree in Engineering from Shandong Universit
 My research interests span realistic rendering, artificial intelligence, neural rendering and inverse rendering, and 3D visualization. My personal project,  <a href="https://medical-vis.com/" target="_blank">Crystal</a> , represents the culmination of my work in the field, aiming to create a cutting-edge and stylish medical visualization engine. The project is now taking shape, so stay tuned!  
 </p>  
 <p>  
-In addition to focusing on personal research, I also emphasize the knowledge sharing. On my personal tech sharing website <a href="https://dezeming.top" target="_blank">dezeming.top</a> , I have written hundreds of articles on principles and algorithm implementations, building a comprehensive learning system for realistic rendering research. This work has received widespread acclaim and support from learners.
+In addition to focusing on personal research, I also emphasize the knowledge sharing. On my personal tech sharing website <a href="https://dezeming.medical-vis.com/" target="_blank">Dezeming Family</a> , I have written hundreds of articles on principles and algorithm implementations, building a comprehensive learning system for realistic rendering research. This work has received widespread acclaim and support from learners.
 </p>
 
 <br>
 
-<CardGrid>
+<CardGrid :cols="{ lg: 3 }">
   <Card title="Project Website" icon="line-md:text-box-to-text-box-multiple-transition">
     <a href="https://medical-vis.com/" title="Dezeming-Medical Visualization">
       Dezeming-Medical Visualization
     </a>
   </Card>
 
+  <Card title="Book Series Learning Site" icon="line-md:text-box-to-text-box-multiple-transition">
+    <a href="https://ai-crystal.github.io/Crystal-Books/index.html">
+      Crystal Books
+    </a>
+  </Card>
+
   <Card title="Technology Sharing Website" icon="line-md:text-box-to-text-box-multiple-transition">
-    <a href="https://dezeming.top/" title="Dezeming Family">
+    <a href="https://dezeming.medical-vis.com/" title="Dezeming Family">
       Dezeming Family-Everything is worth researching
     </a>
   </Card>
