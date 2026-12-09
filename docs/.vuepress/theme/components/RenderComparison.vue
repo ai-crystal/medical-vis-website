@@ -27,6 +27,7 @@ const clip = computed(() => 'inset(0 0 0 ' + split.value + '%)')
 <template>
   <section id="rendering-comparison" class="render-comparison" aria-labelledby="render-comparison-title">
     <div class="render-copy">
+      <p class="crystal-kicker">Interactive</p>
       <h2 id="render-comparison-title">One scene, two ways to see it</h2>
       <p>Slide between the finished image and its structural view. Both are rendered in Crystal.</p>
       <div class="render-scenes" role="group" aria-label="Comparison scene">
@@ -63,31 +64,36 @@ const clip = computed(() => 'inset(0 0 0 ' + split.value + '%)')
   gap: clamp(24px, 5vw, 74px);
   padding: clamp(20px, 5vw, 56px);
   scroll-margin-top: 84px;
-  color: #f1f7ff;
-  background: radial-gradient(ellipse at 20% 2%, #234c8b 0, transparent 70%), linear-gradient(115deg, #132e5a, #09182e);
-  border-radius: 18px;
+  color: var(--cr-ink);
+  background:
+    radial-gradient(ellipse at 16% 0%, color-mix(in srgb, var(--cr-accent) 24%, transparent), transparent 62%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--cr-accent-2) 22%, transparent), transparent 58%),
+    var(--cr-bg-2);
+  border: 1px solid var(--cr-line);
+  border-radius: 22px;
 }
 .render-copy { display: grid; gap: 15px; justify-items: start; }
-.render-copy h2 { color: #f1f7ff; font-size: clamp(1.85rem, 4vw, 3.35rem); line-height: 1.08; }
-.render-copy p { color: #c6d8ef; line-height: 1.62; }
+.render-copy h2 { font-size: clamp(1.85rem, 4vw, 3.35rem); line-height: 1.08; }
+.render-copy p { color: var(--cr-muted); line-height: 1.62; }
+.render-copy .crystal-kicker { color: var(--cr-accent); }
 .render-copy .render-description { font-size: .9rem; }
-.render-copy .crystal-text-link { color: #b8dbff; }
 .render-scenes { display: flex; flex-wrap: wrap; gap: 8px; }
 .render-scenes button {
-  padding: 7px 13px;
+  padding: 8px 14px;
   min-height: 42px;
-  background: #183359;
-  border: 1px solid #648ab9;
-  border-radius: 7px;
-  color: #e6f2ff;
+  background: color-mix(in srgb, var(--cr-ink) 5%, transparent);
+  border: 1px solid var(--cr-line-strong);
+  border-radius: 10px;
+  color: var(--cr-ink);
   cursor: pointer;
   font: inherit;
   font-size: .9rem;
   font-weight: 650;
+  transition: border-color .2s ease, background-color .2s ease;
 }
-.render-scenes button:hover { background: #254775; }
-.render-scenes button[aria-pressed="true"] { color: #10294f; background: #def0ff; border-color: #def0ff; }
-.render-comparison :is(button, input):focus-visible { outline-color: #acd6ff; }
+.render-scenes button:hover { border-color: var(--cr-accent); background: color-mix(in srgb, var(--cr-accent) 12%, transparent); }
+.render-scenes button[aria-pressed="true"] { color: var(--cr-action-text); background: var(--cr-action-fill); border-color: transparent; }
+.render-comparison :is(button, input):focus-visible { outline-color: var(--cr-accent); }
 .render-figure { width: min(100%, 530px); justify-self: center; }
 .render-stage {
   position: relative;
@@ -95,13 +101,20 @@ const clip = computed(() => 'inset(0 0 0 ' + split.value + '%)')
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  background: #10223a;
-  border: 1px solid #5b7ba5;
-  border-radius: 12px;
+  background: var(--cr-bg-3);
+  border: 1px solid var(--cr-line);
+  border-radius: 14px;
 }
 .render-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .render-stage .render-overlay { position: absolute; inset: 0; }
-.render-divider { position: absolute; inset-block: 0; width: 2px; background: #e2f4ff; box-shadow: 0 0 8px #071c36; transform: translateX(-50%); }
+.render-divider {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: var(--cr-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cr-accent) 80%, transparent);
+  transform: translateX(-50%);
+}
 .render-slider {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -109,10 +122,10 @@ const clip = computed(() => 'inset(0 0 0 ' + split.value + '%)')
   align-items: center;
   gap: 10px;
   padding-top: 10px;
-  color: #d8eaff;
+  color: var(--cr-muted);
   font-size: .79rem;
 }
-.render-slider input { width: 100%; min-width: 0; margin: 0; height: 34px; accent-color: #a5d5ff; cursor: ew-resize; }
+.render-slider input { width: 100%; min-width: 0; margin: 0; height: 34px; accent-color: var(--cr-accent); cursor: ew-resize; }
 @media (max-width: 760px) {
   .render-comparison { grid-template-columns: minmax(0, 1fr); }
 }

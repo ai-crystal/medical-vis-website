@@ -2,10 +2,11 @@
   scroll-margin-top: 80px;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #325687;
-  border-radius: 16px;
-  background: #142c51;
-  color: #eaf2ff;
+  border: 1px solid var(--cr-line-strong);
+  border-radius: 18px;
+  background: var(--cr-bg-2);
+  color: var(--cr-ink);
+  box-shadow: 0 34px 80px -48px color-mix(in srgb, var(--cr-accent) 70%, transparent);
 }
 .gaussian-stage {
   position: relative;
@@ -13,10 +14,12 @@
   place-items: center;
   overflow: hidden;
   aspect-ratio: 1.65;
-  background: #070d18;
+  background:
+    radial-gradient(ellipse at 50% 28%, color-mix(in srgb, var(--cr-accent) 16%, transparent), transparent 64%),
+    #04070e;
 }
 .gaussian-compact .gaussian-stage { aspect-ratio: 1.14; }
-.gaussian-stage.gaussian-drop { outline: 2px solid #9cc8ff; outline-offset: -3px; }
+.gaussian-stage.gaussian-drop { outline: 2px solid var(--cr-accent); outline-offset: -3px; }
 .gaussian-stage canvas, .gaussian-poster {
   position: absolute;
   inset: 0;
@@ -27,7 +30,7 @@
 .gaussian-stage canvas { opacity: 0; cursor: grab; }
 .gaussian-stage canvas.gaussian-active { opacity: 1; touch-action: none; }
 .gaussian-stage canvas:active { cursor: grabbing; }
-.gaussian-stage canvas:focus-visible { outline: 2px solid #9cc8ff; outline-offset: -3px; }
+.gaussian-stage canvas:focus-visible { outline: 2px solid var(--cr-accent); outline-offset: -3px; }
 .gaussian-stage .gaussian-poster {
   object-fit: contain;
   padding: 16px;
@@ -38,16 +41,18 @@
   position: absolute;
   inset: 11px 11px auto auto;
   padding: 3px 8px;
-  border-radius: 5px;
-  background: #172f52ed;
-  color: #c8dfff;
-  font-size: .72rem;
+  border: 1px solid var(--cr-line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cr-bg) 82%, transparent);
+  color: var(--cr-muted);
+  font-family: var(--cr-mono);
+  font-size: .7rem;
   pointer-events: none;
 }
 .gaussian-hint {
   position: absolute;
   inset: auto auto 11px 11px;
-  color: #b9cfee;
+  color: var(--cr-muted);
   font-size: .72rem;
   pointer-events: none;
 }
@@ -56,22 +61,26 @@
 .gaussian-controls, .gaussian-status { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .gaussian-toolbar select, .gaussian-toolbar button, .gaussian-choose {
   min-height: 34px;
-  padding: 5px 8px;
-  border: 1px solid #5576a8;
-  border-radius: 6px;
-  background: #21416e;
+  padding: 5px 9px;
+  border: 1px solid var(--cr-line-strong);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cr-ink) 6%, transparent);
   color: inherit;
   font: inherit;
   font-size: .76rem;
+  transition: border-color .2s ease, background-color .2s ease;
 }
 .gaussian-toolbar button, .gaussian-choose { cursor: pointer; }
 .gaussian-controls button[aria-label^="Zoom"] { min-width: 34px; }
-.gaussian-toolbar button:hover:not(:disabled), .gaussian-choose:hover { background: #2d5284; }
+.gaussian-toolbar button:hover:not(:disabled), .gaussian-choose:hover {
+  border-color: var(--cr-accent);
+  background: color-mix(in srgb, var(--cr-accent) 16%, transparent);
+}
 .gaussian-toolbar button:disabled { opacity: .5; cursor: default; }
-.gaussian-toolbar :focus-visible, .gaussian-choose:focus-within { outline: 2px solid #9cc8ff; outline-offset: 2px; }
+.gaussian-toolbar :focus-visible, .gaussian-choose:focus-within { outline: 2px solid var(--cr-accent); outline-offset: 2px; }
 .gaussian-choose { position: relative; display: inline-flex; align-items: center; }
 .gaussian-choose input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.gaussian-status { width: 100%; color: #b9cfee; overflow-wrap: anywhere; font-size: .75rem; }
-.gaussian-error { color: #ffc8ad; }
+.gaussian-status { width: 100%; color: var(--cr-muted); overflow-wrap: anywhere; font-size: .75rem; }
+.gaussian-error { color: #ffb38f; }
 .crystal-gaussian-page { margin-block: 50px; }
 .crystal-gaussian-page .gaussian-viewer { margin-top: 20px; }

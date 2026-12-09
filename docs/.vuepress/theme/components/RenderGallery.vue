@@ -95,9 +95,12 @@ const active = reactive({ specimens: 0, materials: 0 })
 
 <template>
   <section id="rendering-gallery" class="crystal-section render-gallery" aria-labelledby="render-gallery-title">
-    <header class="crystal-section-head gallery-head">
-      <h2 id="render-gallery-title">Rendering gallery</h2>
-      <a class="crystal-text-link" :href="withBase(pages.rendering)">More rendering examples <span aria-hidden="true">↗</span></a>
+    <header class="crystal-section-head">
+      <p class="crystal-kicker">Gallery</p>
+      <div class="crystal-head-row">
+        <h2 id="render-gallery-title">Rendering gallery</h2>
+        <a class="crystal-text-link" :href="withBase(pages.rendering)">More rendering examples <span aria-hidden="true">↗</span></a>
+      </div>
     </header>
     <div class="gallery-grid">
       <article v-for="collection in collections" :key="collection.id" class="gallery-card">
@@ -133,8 +136,7 @@ const active = reactive({ specimens: 0, materials: 0 })
       <header class="gallery-head material-studies-head">
         <h3 id="material-studies-title">Material studies</h3>
         <a class="crystal-text-link" :href="withBase(pages.transferFunctionHandbook)">Transfer function handbook <span aria-hidden="true">→</span></a>
-      </header>
-      <div class="material-study-grid">
+      </header>      <div class="material-study-grid">
         <figure v-for="study in materialStudies" :key="study.image">
           <img
             :src="withBase('/images/Material_Studies/' + study.image)"
@@ -168,22 +170,23 @@ const active = reactive({ specimens: 0, materials: 0 })
   min-width: 0;
   padding: clamp(12px, 2.4vw, 23px);
   border: 1px solid var(--cr-line);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--cr-surface-fill);
 }
 .gallery-card h3 { font-size: clamp(1.18rem, 2.5vw, 1.5rem); }
 .gallery-options { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
 .gallery-options button {
   min-height: 38px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border: 1px solid var(--cr-line);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--cr-card);
   color: var(--cr-ink);
   font: inherit;
   font-size: .8rem;
   line-height: 1.2;
   cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease;
 }
 .gallery-options button:hover { border-color: var(--cr-accent); }
 .gallery-options button[aria-pressed="true"] { color: var(--cr-action-text); background: var(--cr-action-fill); border-color: transparent; }
@@ -193,19 +196,20 @@ const active = reactive({ specimens: 0, materials: 0 })
   grid-template-columns: minmax(0, 1fr);
   gap: 5px;
   min-height: var(--gallery-height);
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
-  background: #142941;
+  background: var(--cr-bg-3);
 }
 .paired-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.gallery-mat { display: grid; place-items: center; min-width: 0; background: #142941; }
+.gallery-mat { display: grid; place-items: center; min-width: 0; background: var(--cr-bg-3); }
 .gallery-crop { position: relative; width: min(100%, calc(var(--crop-ratio) * var(--gallery-height))); aspect-ratio: var(--crop-ratio); overflow: hidden; }
 .gallery-crop img { position: absolute; display: block; max-width: none; max-height: none; }
 .material-studies { margin-top: clamp(24px, 4vw, 36px); scroll-margin-top: 84px; }
 .material-studies-head { margin-bottom: 14px; }
 .material-studies h3 { font-size: clamp(1.3rem, 2.8vw, 1.7rem); }
 .material-study-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(9px, 2vw, 16px); }
-.material-study-grid figure { overflow: hidden; border: 1px solid var(--cr-line); border-radius: 12px; background: var(--cr-surface-fill); }
+.material-study-grid figure { overflow: hidden; border: 1px solid var(--cr-line); border-radius: 16px; background: var(--cr-surface-fill); transition: border-color .25s ease, transform .25s ease; }
+.material-study-grid figure:hover { border-color: var(--cr-line-strong); transform: translateY(-3px); }
 .material-study-grid img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
 .material-study-grid figcaption { padding: 9px 10px; color: var(--cr-ink); font-size: .86rem; font-weight: 650; }
 @media (max-width: 760px) {

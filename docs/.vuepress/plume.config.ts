@@ -20,7 +20,7 @@ import collections from './collections'
 export default defineThemeConfig({
   logo: '/images/favicon-32x32.png',
 
-  appearance: true,  // 配置 深色模式
+  appearance: 'dark',  // 默认深色模式，仍可在导航栏切换到浅色
 
 //  social: [
 //    { icon: 'github', link: '/' },
